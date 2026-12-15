@@ -1,0 +1,17 @@
+# Decompiled game code and extracted game art: copyrighted, reference only, never committed or shipped.
+/game/
+/extract/
+/shots/
+
+# Working notes written against the decompile, kept local.
+docs/review_*.md
+
+# Third-party downloads (prism.dll, the BepInEx zip) and build outputs.
+/vendor/
+/release/
+/dist/
+bin/
+obj/
+*.user
+.vs/
+__pycache__/

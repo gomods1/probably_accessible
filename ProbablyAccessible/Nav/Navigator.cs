@@ -85,11 +85,13 @@ namespace ProbablyAccessible.Nav
             var prev = _screen;
             bool toOverlay = s != null && s.IsOverlay && prev != null && !prev.IsOverlay;
             bool fromOverlay = prev != null && prev.IsOverlay && s != null && _under != null && s.Key == _under.Key;
+            // One mod menu opened from another (an item's positions from its actions): the screen below is still below.
+            bool overToOver = prev != null && prev.IsOverlay && s != null && s.IsOverlay && _under != null;
             if (prev != null && !toOverlay)
             {
                 try { prev.OnExit(); } catch (Exception ex) { Log.Warn("OnExit " + prev.Key + ": " + ex.Message); }
             }
-            if (prev != null && prev.IsOverlay && _under != null && !fromOverlay)
+            if (prev != null && prev.IsOverlay && _under != null && !fromOverlay && !overToOver)
             {
                 try { _under.OnExit(); } catch (Exception ex) { Log.Warn("OnExit " + _under.Key + ": " + ex.Message); }
                 _under = null;
@@ -164,7 +166,7 @@ namespace ProbablyAccessible.Nav
             foreach (var sec in fresh)
             {
                 bool isNew = !_seenSections.Contains(sec.Key);
-                if (isNew && !entering && AutoFocus.Contains(sec.Key.Split(':')[0]) && grab == null) grab = sec;
+                if (isNew && !entering && grab == null && AutoFocus.Contains(sec.Key.Split(':')[0]) && !(StayPut != null && SafeStay(sec))) grab = sec;
             }
             _seenSections.Clear();
             foreach (var sec in fresh) _seenSections.Add(sec.Key);
@@ -254,6 +256,15 @@ namespace ProbablyAccessible.Nav
             _item = Mathf.Clamp(_item, 0, items.Count - 1);
             Remember();
             if (moved && !Held()) AnnounceFocus(false);
+        }
+
+        /// <summary>A panel that just opened does not take focus when this says so (the player is sending goods to the
+        /// counter one after another, and the next key is meant for the list they are in).</summary>
+        public static Func<NavSection, bool> StayPut;
+
+        private static bool SafeStay(NavSection s)
+        {
+            try { return StayPut(s); } catch { return false; }
         }
 
         /// <summary>While this says so (a customer changing over at the counter), focus moves made by the screen itself
@@ -522,7 +533,7 @@ namespace ProbablyAccessible.Nav
                 return;
             }
             _lastLabel = it.SafeLabel();
-            _watchLabelKey = it.Key;
+            _watchLabelKey = it.ActivateSpeaks ? null : it.Key;
             _watchUntil = Time.unscaledTime + 1.5f;
             Log.Debug("Activate " + it.Key);
             try { it.Activate(); }

@@ -252,7 +252,7 @@ namespace ProbablyAccessible.Nav
                     if (slot.childItem == null) sec.Add(EmptySlot(slot, kp));
                     return false;
                 case GameInventory inv:
-                    if (Holding.Active) sec.Add(ItemNav.PutHere(inv, kp));
+                    if (Holding.Active && !Holding.Use) { sec.Add(ItemNav.PutHere(inv, kp)); sec.Add(PutAtNav.Make(inv, kp + inv.GetHashCode())); }
                     return false;
                 case MachinerySlider sl:
                     sec.Add(Slider(sl, kp, Caption(sl) ?? _ctx?.Panel));
@@ -433,8 +433,8 @@ namespace ProbablyAccessible.Nav
                 },
                 Details = () =>
                 {
-                    var d = TextClean.Lines(Desc());
-                    d.AddRange(TextClean.Lines(TooltipText(se)));
+                    var d = MouseWording.Lines(Desc());
+                    d.AddRange(MouseWording.Lines(TooltipText(se)));
                     return d;
                 },
                 Activate = () =>
@@ -469,7 +469,7 @@ namespace ProbablyAccessible.Nav
 
         private static string FirstLine(string s)
         {
-            var l = TextClean.Lines(s);
+            var l = MouseWording.Lines(s);
             return l.Count > 0 ? l[0] : null;
         }
 
@@ -486,7 +486,7 @@ namespace ProbablyAccessible.Nav
                     else l = t + ", " + Loc.T("role_radio") + ", " + Loc.T(rb.isOn ? "state_on" : "state_off") + ", " + Loc.T("nav_of", rb.group.buttons.IndexOf(rb) + 1, rb.group.buttons.Count);
                     return l + (rb.isDisabled ? ", " + Loc.T("state_unavailable") : "");
                 },
-                Details = () => TextClean.Lines(rb.description),
+                Details = () => MouseWording.Lines(rb.description),
                 Activate = () =>
                 {
                     if (rb.isDisabled) { SpeechOut.Focus(Loc.T("state_unavailable")); return; }
@@ -505,7 +505,7 @@ namespace ProbablyAccessible.Nav
                               + V(low ? rs.low : rs.high) + (rs.isDisabled ? ", " + Loc.T("state_unavailable") : ""),
                 Details = () =>
                 {
-                    var d = TextClean.Lines(rs.description);
+                    var d = MouseWording.Lines(rs.description);
                     d.Add(Loc.T("range_span", V(rs.min), V(rs.max)));
                     return d;
                 },
@@ -532,7 +532,7 @@ namespace ProbablyAccessible.Nav
                     string v = sl.step >= 1f || (sl.max - sl.min) > 2f ? sl.value.ToString("0.##") : Mathf.RoundToInt(sl.normalized * 100f) + "%";
                     return (d.Length > 0 ? d + ", " : "") + Loc.T("role_slider") + ", " + v + (sl.isDisabled ? ", " + Loc.T("state_unavailable") : "");
                 },
-                Details = () => TextClean.Lines(sl.description),
+                Details = () => MouseWording.Lines(sl.description),
                 Adjust = dir =>
                 {
                     if (sl.isDisabled) return false;

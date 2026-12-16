@@ -72,6 +72,16 @@ namespace ProbablyAccessible.Nav
         }
     }
 
+    /// <summary>While holding an item: the exact positions in this grid, after its "Put here".</summary>
+    internal static class PutAtNav
+    {
+        public static NavItem Make(GraphNodeStorage node, string kp)
+        {
+            if (!Holding.Active || Holding.Use || !(node is GameGridInventory grid) || !Spots.May(Holding.Item, grid)) return null;
+            return new NavItem { Key = kp + "putat", Label = () => Loc.T("hold_put_at"), Activate = () => PositionScreen.Open(Holding.Item, Holding.Count, grid) };
+        }
+    }
+
     /// <summary>The game's sort menu for a grid inventory (S key over it): four orders and undo, with its own conditions.</summary>
     internal static class SortNav
     {
@@ -80,25 +90,30 @@ namespace ProbablyAccessible.Nav
             try { return TextClean.Clean(LocHelper.GetLocalizedMechanic(key)); } catch { return key; }
         }
 
+        /// <summary>The end of the Sort entry's key, after its section's "/".</summary>
+        public const string Key = "sort";
+
+        public static bool May(GameGridInventory inv) => inv != null && (InventorySortHelper.MaySort(inv) || InventorySortHelper.MayUndo(inv));
+
         public static NavItem Make(GameGridInventory inv, string kp, string placeName)
         {
-            if (inv == null || !InventorySortHelper.MaySort(inv) && !InventorySortHelper.MayUndo(inv)) return null;
-            return new NavItem
+            if (!May(inv)) return null;
+            return new NavItem { Key = kp + Key, Label = () => Loc.T("sort_menu"), Activate = () => Open(inv, placeName) };
+        }
+
+        public static void Open(GameGridInventory inv, string placeName)
+        {
+            OverlayMenu.Open(Loc.T("sort_title", placeName), () => new List<NavItem>
             {
-                Key = kp + "sort",
-                Label = () => Loc.T("sort_menu"),
-                Activate = () => OverlayMenu.Open(Loc.T("sort_title", placeName), () => new List<NavItem>
+                OverlayMenu.Entry("big", () => Mech("handler_btn_sort_big"), () => Do(inv, true, false), () => InventorySortHelper.CanSort(inv)),
+                OverlayMenu.Entry("small", () => Mech("handler_btn_sort_small"), () => Do(inv, false, false), () => InventorySortHelper.CanSort(inv)),
+                OverlayMenu.Entry("bigend", () => Mech("handler_btn_sort_big_end"), () => Do(inv, true, true), () => InventorySortHelper.CanSort(inv)),
+                OverlayMenu.Entry("smallend", () => Mech("handler_btn_sort_small_end"), () => Do(inv, false, true), () => InventorySortHelper.CanSort(inv)),
+                OverlayMenu.Entry("undo", () => Mech("handler_btn_sort_undo"), () =>
                 {
-                    OverlayMenu.Entry("big", () => Mech("handler_btn_sort_big"), () => Do(inv, true, false), () => InventorySortHelper.CanSort(inv)),
-                    OverlayMenu.Entry("small", () => Mech("handler_btn_sort_small"), () => Do(inv, false, false), () => InventorySortHelper.CanSort(inv)),
-                    OverlayMenu.Entry("bigend", () => Mech("handler_btn_sort_big_end"), () => Do(inv, true, true), () => InventorySortHelper.CanSort(inv)),
-                    OverlayMenu.Entry("smallend", () => Mech("handler_btn_sort_small_end"), () => Do(inv, false, true), () => InventorySortHelper.CanSort(inv)),
-                    OverlayMenu.Entry("undo", () => Mech("handler_btn_sort_undo"), () =>
-                    {
-                        SpeechOut.Focus(Loc.T(InventorySortHelper.Undo(inv) ? "sort_undone" : "act_not_now"));
-                    }, () => InventorySortHelper.CanUndo(inv)),
-                }),
-            };
+                    SpeechOut.Focus(Loc.T(InventorySortHelper.Undo(inv) ? "sort_undone" : "act_not_now"));
+                }, () => InventorySortHelper.CanUndo(inv)),
+            });
         }
 
         private static void Do(GameGridInventory inv, bool bigFirst, bool fromEnd)
@@ -210,9 +225,13 @@ namespace ProbablyAccessible.Nav
 
         public ItemMenu() { Instance = this; }
 
+        /// <summary>How many units "pick up part" takes: kept here because the list is built again twice a second.</summary>
+        private static int _take;
+
         public static void Open(GameItem it)
         {
             Item = it;
+            _take = 0;
             Navigator.RefreshSoon(0f);
         }
 
@@ -242,7 +261,8 @@ namespace ProbablyAccessible.Nav
         public override void Build(List<NavSection> sections)
         {
             var it = Item;
-            var acts = new NavSection("actions", () => Loc.T("sec_item_actions"));
+            // One list, so nothing waits behind a Tab: what the item does, where it can go, the trash, and the pin last.
+            var acts = new NavSection("actions", () => Name);
             bool owned = Items.Owned(it);
             bool canOpen = it.contentWindow != null && !it.contentWindow.isLocked && owned;
             bool canUnload = canOpen && !it.IsTag("IS_UNLOAD_DISABLED_TAG");
@@ -320,53 +340,52 @@ namespace ProbablyAccessible.Nav
                     int after = Items.Contents(it).Count;
                     SpeechOut.Focus(Loc.T("act_unloaded", before - after, after));
                 }));
-            if (canPin)
-                acts.Add(Act("pin", () => Mech(ItemPinHelper.IsPinned(it) ? "handler_btn_unpin" : "handler_btn_pin"), () =>
-                {
-                    Close();
-                    ItemPinHelper.TogglePinned(it);
-                    SpeechOut.Focus(Loc.T(ItemPinHelper.IsPinned(it) ? "act_pinned" : "act_unpinned", Items.Name(it)));
-                }));
-            if (acts.Items.Count > 0) sections.Add(acts);
 
-            var moves = new NavSection("moves", () => Loc.T("sec_item_moves"));
             bool canTake = Items.CanTake(it, out string why);
             if (canTake)
             {
-                moves.Add(Act("pickup", () => Loc.T("act_pick_up"), () => { Close(); Holding.PickUp(it); }));
-                // Part of a stack (the game's Alt drag takes one, Shift drag half): Left and Right choose how many.
-                int maxTake = it.MaxNumRemove();
-                if (maxTake > 1)
+                var stores = Items.StorePlaces();
+                // With a customer waiting, the negotiation counter is where goods go, theirs or yours.
+                if (PlayerStore.Instance.IsClientPresent())
                 {
-                    int take = (maxTake + 1) / 2;
-                    moves.Add(new NavItem
-                    {
-                        Key = "pickup_part",
-                        Label = () => Loc.T("act_pick_up_part", take, maxTake),
-                        Details = () => new List<string> { Loc.T("act_pick_up_part_hint") },
-                        AdjustSpeaks = true,
-                        Adjust = dir =>
-                        {
-                            int step = Math.Abs(dir) >= 10 ? 10 : 1;
-                            take = Math.Max(1, Math.Min(maxTake, take + (dir < 0 ? -step : step)));
-                            SpeechOut.Focus(Loc.T("act_pick_up_part", take, maxTake));
-                            return true;
-                        },
-                        Activate = () => { Close(); Holding.PickUp(it, take); },
-                    });
+                    int counter = stores.FindIndex(p => ReferenceEquals(p.Node, EmporiumEntry.Instance.backInvinvElement));
+                    if (counter > 0) { var c = stores[counter]; stores.RemoveAt(counter); stores.Insert(0, c); }
                 }
-                foreach (var p in Items.StorePlaces())
+                foreach (var p in stores)
                 {
                     if (ReferenceEquals(p.Node, it.parentInventory)) continue;
                     var place = p;
                     bool ok = Items.CanAccept(place.Node, it);
-                    moves.Add(Act("to:" + place.Name, () => Loc.T("act_move_to", place.Name), () =>
+                    acts.Add(Act("to:" + place.Name, () => Loc.T("act_move_to", place.Name), () =>
                     {
                         Close();
                         var before = it.parentInventory;
                         if (Items.MoveTo(it, place.Node) == 0) SpeechOut.Focus(Loc.T("move_refused", Items.Name(it), place.Name));
                         else Items.ReportMove(it, before);
                     }, enabled: ok, whyNot: () => MoveRefused(it, place.Node, place.Name)));
+                }
+                acts.Add(Act("position", () => Loc.T("act_position"), () => { Close(); PositionScreen.Open(it); }));
+                acts.Add(Act("pickup", () => Loc.T("act_pick_up"), () => { Close(); Holding.PickUp(it); }));
+                // Part of a stack (the game's Alt drag takes one, Shift drag half): Left and Right choose how many.
+                int maxTake = it.MaxNumRemove();
+                if (maxTake > 1)
+                {
+                    if (_take < 1 || _take > maxTake) _take = (maxTake + 1) / 2;
+                    acts.Add(new NavItem
+                    {
+                        Key = "pickup_part",
+                        Label = () => Loc.T("act_pick_up_part", _take, maxTake),
+                        Details = () => new List<string> { Loc.T("act_pick_up_part_hint") },
+                        AdjustSpeaks = true,
+                        Adjust = dir =>
+                        {
+                            int step = Math.Abs(dir) >= 10 ? 10 : 1;
+                            _take = Math.Max(1, Math.Min(maxTake, _take + (dir < 0 ? -step : step)));
+                            SpeechOut.Focus(Loc.T("act_pick_up_part", _take, maxTake));
+                            return true;
+                        },
+                        Activate = () => { int n = _take; Close(); Holding.PickUp(it, n); },
+                    });
                 }
                 foreach (var w in Items.OpenContainers())
                 {
@@ -379,7 +398,7 @@ namespace ProbablyAccessible.Nav
                         foreach (var p in places)
                         {
                             var node = p;
-                            moves.Add(Act("towin:" + win.GetHashCode() + ":" + node.GetHashCode(), () => Loc.T("act_move_to", Items.PlaceName(node)), () =>
+                            acts.Add(Act("towin:" + win.GetHashCode() + ":" + node.GetHashCode(), () => Loc.T("act_move_to", Items.PlaceName(node)), () =>
                             {
                                 Close();
                                 var before = it.parentInventory;
@@ -392,7 +411,7 @@ namespace ProbablyAccessible.Nav
                     var target = TargetInventory(win, it);
                     if (target == null || ReferenceEquals(target, it.parentInventory)) continue;
                     bool ok = Items.CanAccept(target, it);
-                    moves.Add(Act("towin:" + win.GetHashCode(), () => Loc.T("act_move_to", Items.WindowName(win)), () =>
+                    acts.Add(Act("towin:" + win.GetHashCode(), () => Loc.T("act_move_to", Items.WindowName(win)), () =>
                     {
                         Close();
                         var before = it.parentInventory;
@@ -401,24 +420,31 @@ namespace ProbablyAccessible.Nav
                     }, enabled: ok, whyNot: () => MoveRefused(it, target, Items.WindowName(win))));
                 }
                 if (CanTrash(it))
-                    moves.Add(Act("trash", () => Loc.T("act_trash"), () =>
-                    {
-                        Close();
-                        var inv = EmporiumEntry.Instance.trashcan.contentWindow.child as GameInventory;
-                        var before = it.parentInventory;
-                        Items.MoveTo(it, inv);
-                        Items.ReportMove(it, before);
-                    }));
+                    acts.Add(Act("trash", () => Loc.T("act_trash"), () => { Close(); Trash(it); }));
             }
             else
             {
-                moves.Add(new NavItem { Key = "cannot", Label = () => why, IsText = true });
+                acts.Add(new NavItem { Key = "cannot", Label = () => why, IsText = true });
             }
-            sections.Add(moves);
+            if (canPin)
+                acts.Add(Act("pin", () => Mech(ItemPinHelper.IsPinned(it) ? "handler_btn_unpin" : "handler_btn_pin"), () =>
+                {
+                    Close();
+                    ItemPinHelper.TogglePinned(it);
+                    SpeechOut.Focus(Loc.T(ItemPinHelper.IsPinned(it) ? "act_pinned" : "act_unpinned", Items.Name(it)));
+                }));
+            sections.Add(acts);
+        }
+
+        internal static void Trash(GameItem it)
+        {
+            var before = it.parentInventory;
+            Items.MoveTo(it, EmporiumEntry.Instance.trashcan.contentWindow.child as GameInventory);
+            Items.ReportMove(it, before);
         }
 
         /// <summary>The game's Delete-key trash (StoreUIManager.TryTrashHoveredItem) conditions.</summary>
-        private static bool CanTrash(GameItem it)
+        internal static bool CanTrash(GameItem it)
         {
             var e = EmporiumEntry.Instance;
             if (e == null || e.trashcan == null) return false;

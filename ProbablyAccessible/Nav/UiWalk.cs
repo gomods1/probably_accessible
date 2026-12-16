@@ -175,13 +175,13 @@ namespace ProbablyAccessible.Nav
                     if (!string.IsNullOrEmpty(s) && !IsPlaceholder(s) && HasWord(s))
                     {
                         // A text of several paragraphs (a note, an article) is read line by line.
-                        var lines = TextClean.Lines(tmp.text);
+                        var lines = MouseWording.Lines(tmp.text);
                         lines.RemoveAll(x => !HasWord(x));
                         if (lines.Count > 1)
                             for (int n = 0; n < lines.Count; n++)
                             {
                                 int ln = n;
-                                sec.Add(new NavItem { Key = kp + "t:" + tmp.GetInstanceID() + ":" + n, Label = () => { var now = TextClean.Lines(tmp.text); now.RemoveAll(x => !HasWord(x)); return ln < now.Count ? now[ln] : ""; }, IsText = true, Target = tmp.gameObject });
+                                sec.Add(new NavItem { Key = kp + "t:" + tmp.GetInstanceID() + ":" + n, Label = () => { var now = MouseWording.Lines(tmp.text); now.RemoveAll(x => !HasWord(x)); return ln < now.Count ? now[ln] : ""; }, IsText = true, Target = tmp.gameObject });
                             }
                         else sec.Add(TextItem(tmp, kp));
                     }
@@ -274,7 +274,7 @@ namespace ProbablyAccessible.Nav
             string s = TextOf(go);
             if (!string.IsNullOrEmpty(s)) return s;
             string tip = TooltipOf(go);
-            if (!string.IsNullOrEmpty(tip)) return TextClean.Clean(tip);
+            if (!string.IsNullOrEmpty(tip)) return MouseWording.Rewrite(TextClean.Clean(tip));
             string n = go.name.ToLowerInvariant();
             if (n.Contains("close") || n.Contains("exit")) return Loc.T("ui_close");
             if (n.Contains("back")) return Loc.T("ui_back");
@@ -305,7 +305,7 @@ namespace ProbablyAccessible.Nav
         {
             var l = new List<string>();
             string tip = TooltipOf(go);
-            if (!string.IsNullOrEmpty(tip)) l.AddRange(TextClean.Lines(tip));
+            if (!string.IsNullOrEmpty(tip)) l.AddRange(MouseWording.Lines(tip));
             l.AddRange(LinkTexts(go));
             // A control under its label text: the label's info links describe the control.
             var p = go.transform.parent;
@@ -328,7 +328,7 @@ namespace ProbablyAccessible.Nav
             if (!b.interactable || !b.isActiveAndEnabled)
             {
                 string tip = TooltipOf(b.gameObject);
-                SpeechOut.Focus(Loc.T("state_unavailable") + (string.IsNullOrEmpty(tip) ? "" : ". " + TextClean.Clean(tip)));
+                SpeechOut.Focus(Loc.T("state_unavailable") + (string.IsNullOrEmpty(tip) ? "" : ". " + MouseWording.Rewrite(TextClean.Clean(tip))));
                 return;
             }
             Pointer.Click(b.gameObject);
@@ -417,7 +417,7 @@ namespace ProbablyAccessible.Nav
                 }
             }
             string tip = TooltipOf(go);
-            if (!string.IsNullOrEmpty(tip)) return TextClean.Clean(tip);
+            if (!string.IsNullOrEmpty(tip)) return MouseWording.Rewrite(TextClean.Clean(tip));
             return CleanName(go.name);
         }
 

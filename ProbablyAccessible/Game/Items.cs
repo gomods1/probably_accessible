@@ -414,7 +414,7 @@ namespace ProbablyAccessible.Game
                 }
                 else b.Add(LocHelper.GetLocalizedMechanic("mech_drag_cant_use_on", Name(src), Name(tgt)));
                 var rt = b.Build();
-                if (rt != null) l.AddRange(TextClean.Lines(rt.richTextForeground ?? rt.nakedText));
+                if (rt != null) l.AddRange(MouseWording.Lines(rt.richTextForeground ?? rt.nakedText));
             }
             catch (Exception ex) { RateLimited.Warn("usepreview", "Use preview failed: " + ex.Message); }
             return l;
@@ -431,7 +431,7 @@ namespace ProbablyAccessible.Game
                     if (!it.IsTag(t) && !it.IsTag(b)) continue;
                     string title = it.IsTag(t) ? TextClean.Clean(it.GetTagReadonly(t).GetString()) : null;
                     if (!string.IsNullOrEmpty(title)) l.Add(title);
-                    if (it.IsTag(b)) l.AddRange(TextClean.Lines(it.GetTagReadonly(b).GetString()));
+                    if (it.IsTag(b)) l.AddRange(MouseWording.Lines(it.GetTagReadonly(b).GetString()));
                 }
             }
             catch { }
@@ -578,22 +578,20 @@ namespace ProbablyAccessible.Game
                     d.Add(Loc.T(can ? "aug_charge_green" : "aug_charge_red"));
                 }
                 d.AddRange(FeatureLines(it));
+                string look = ItemLooks.Of(it);
+                if (look != null) d.Add(Loc.T("item_looks", look));
                 if (StolenHelper.IsStolenItem(it)) d.Add(Loc.T("item_stolen_explain", StolenHelper.GetFoundChance(it)));
                 // The tooltip gives the worth but not the price paid: with both left out of the focus line, say it here.
                 if (!Settings.WorthOnFocus && Owned(it) && !AtCounter(it) && Paid(it) > 0) d.Add(Loc.T("nego_bought_for", Paid(it)));
                 string where = Where(it);
-                if (!string.IsNullOrEmpty(where)) d.Add(Loc.T("item_location", where));
+                var spot = Spots.Current(it);
+                if (!string.IsNullOrEmpty(where)) d.Add(Loc.T("item_location", spot != null ? where + ". " + spot.Place() : where));
                 if (it.modifiedShape != null) d.Add(Loc.T("item_size", it.modifiedShape.globalWidth, it.modifiedShape.globalHeight));
                 // What it sits against in its grid (the picture shows it): repackagers, power blocks, reactors and
-                // ruined machines act on their neighbours. The game's own adjacency, with the cell edges in contact.
-                try
-                {
-                    var touching = new List<string>();
-                    foreach (var (n, sides) in it.GetAdjacentGameItemsWithTouchingSides())
-                        if (n != null && n != it) touching.Add(sides > 1 ? Loc.T("item_touch_sides", Name(n), sides) : Name(n));
-                    if (touching.Count > 0) d.Add(Loc.T("item_touching", string.Join(", ", touching.ToArray())));
-                }
-                catch { }
+                // ruined machines act on their neighbours, and some modules on the edge of their bay.
+                string squares = spot?.Squares(), touching = spot?.TouchText();
+                if (squares != null) d.Add(squares);
+                if (touching != null) d.Add(Loc.T("item_touching", touching));
                 // A locked box shows nothing of its inside until it is opened.
                 bool locked = Unseen(it);
                 var inv = locked ? new List<GameItem>() : Contents(it);
@@ -827,7 +825,7 @@ namespace ProbablyAccessible.Game
             try { left = GraphUtils.TryAcceptAll(node, it, want); }
             catch (Exception ex) { Log.Warn("Move failed: " + ex.Message); return 0; }
             int moved = want == before && it.parentInventory != parent ? before : Math.Max(0, want - Math.Max(0, left));
-            if (moved > 0) Sound(it);
+            if (moved > 0) { Sound(it); Tablet.NoteMove(); }
             return moved;
         }
 
@@ -842,7 +840,7 @@ namespace ProbablyAccessible.Game
             catch { return false; }
         }
 
-        private static void Sound(GameItem it)
+        internal static void Sound(GameItem it)
         {
             try { AudioManager.Instance.TryPlayOne(it.soundDragStart, it.soundDragEnd); } catch { }
         }
@@ -863,6 +861,7 @@ namespace ProbablyAccessible.Game
             bool outside = MapUIManager.Instance != null && MapUIManager.Instance.isOutside;
             bool owned = Owned(it);
             Sound(it);
+            Tablet.NoteMove();
 
             if (it.IsTag(GameCharacterItem.TAG_NOT_PURCHASED) && parentWindow != null)
             {
@@ -911,6 +910,12 @@ namespace ProbablyAccessible.Game
                 else if (parentWindow == e.frontInvWindow || parentWindow == e.showcaseWindow) GraphUtils.TryAcceptOnce(e.backInvinvElement, it);
                 else if (parentWindow == e.afterhourWindow) { if (e.backInvWindow.IsVisible()) GraphUtils.TryAcceptOnce(e.backInvinvElement, it); }
                 else if (!outside) GraphUtils.TryAcceptOnce(e.backInvinvElement, it);
+            }
+            // Sent to the place it is already in: not "no room there".
+            if (it.parentInventory == before && before != null && before == (GameInventory)(mode == 1 ? e.showcaseElement : mode == 2 ? e.backInvinvElement : null))
+            {
+                SpeechOut.Focus(Loc.T("move_already", Name(it), PlaceName(before)));
+                return;
             }
             ReportMove(it, before);
         }

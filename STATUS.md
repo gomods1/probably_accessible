@@ -1,8 +1,8 @@
 # Status
 
-## Current state (2026-12-15, session 5)
-- Game build 1.0.1.5 (101-REV5); BepInEx 5.4.23.5; mod 0.1.0 DEV deployed; Prism 0.18.4 with NVDA. 28 hooks, 0 failed.
-- Published on 2026-12-15 as v0.1.0: https://github.com/gomods1/probably_accessible (the zip and
+## Current state (2026-12-16, session 5)
+- Game build 1.0.1.5 (101-REV5); BepInEx 5.4.23.5; mod 0.2.0 (DEV build in the game folder); Prism 0.18.4 with NVDA. 28 hooks, 0 failed.
+- Published as v0.1.0 (2026-12-15) and v0.2.0 (2026-12-16): https://github.com/gomods1/probably_accessible (the zip and
   `ProbablyStolenAccessibilityInstaller.exe`, built from `../installer`, entry 18). How to release: `installer/README.md`.
   The release build was checked in a clean copy of the game (installer, start, 28 hooks, main menu, credits); a save
   was not loaded with it.
@@ -16,7 +16,7 @@
 - Extra help (opt-in, user's rule 2026-12-15): `Screens/ExtraHelpScreen.cs`, a real game window opened from the last item
   of the mod's options group. Three aids, all off by default: flagged goods list, counts per place, goods the customer
   buys. New aids go there. The mod's group also has switches for position, hints, money, live readings and worth.
-- Translations: all 8 tables complete (1237 keys, tools/langdiff.py clean). it, ko, pt-BR fall back to English like
+- Translations: all 8 tables complete (2001 keys, tools/langdiff.py clean). it, ko, pt-BR fall back to English like
   the game.
 - Main menu pages reworked on 2026-12-15: `Screens/ModsScreen.cs` (Mods page, a mod's settings, the boxes the game draws
   outside its window system), `Screens/CreditsScreen.cs`, `WelcomeScreen`, the picture behind the menu. See PLAYTEST.md.
@@ -29,13 +29,32 @@
   eval, sprites, give <id> [n], flag, givestack, fill, cash, favor, wild, commissary, shotgun, toybox <id> (an unopened
   box like Lou's with that item), modcfg <mod id> (settings for an installed game mod), modloc (adds a night
   place the way a game mod does), gameover <ending> (screen only), next <StoreClient factory> [args] (also finds the
-  *Helper classes' factories), waiting <mob|sec|hitman|cartel|lou>, bomb [ending], lottery <matches>.
+  *Helper classes' factories), waiting <mob|sec|hitman|cartel|lou>, bomb [ending], lottery <matches>,
+  hint <bargain|bargain2|nightly> [off] (the tutorial hints that sit on a tablet).
 - New tools: `walk.sh`, `mv.sh`, `openit.sh`, `useon.sh`, `goout.sh`, `visit.sh`, `scenario.sh`, `facecheck.py`,
   `extrahelp.sh [menu]` (opens the Extra help page).
 - Notebook: not reachable in this build (only the StoreNotebook store object opens it, and no game code activates it).
   Mod paper books: no base-game content uses them; not looked at.
 
+- **Heard in the game on 2026-12-15 (evening), details in PLAYTEST.md:** item pictures ("Looks: ...", 704 pictures), tutorial
+  hints and notes with keys instead of mouse wording (8 languages), bargain and night service hints, scratch tickets, the
+  one-list item menu, S, Delete, P and 1-9 on the focused item, bell and shutter lines, part of a stack. The Transfer
+  button now clears the "Items move one at a time" hint.
+- Built, not heard: the hints for the display case, closing the store and sleeping; the display case and inspection notes.
+- **Exact positions, 2026-12-16** (asked for by the user): "Choose its exact position" in the item menu and "Choose the exact position
+  here" while holding. Heard in the game: PowerBloc, Repackager, recycler modules, eel tank, reactor, ruined machine, ammo press,
+  toolbox slots, battery slots, pockets, backpack and ground outside, part of a stack, Backspace and Escape, all 8 languages.
+  Effects after a night: a battery touching the PowerBloc charged 1 to 3, two others stayed at 1; heat fell 18 points for an item
+  touching nothing and 34 for one with two sides on a powered Repackager. `postest`: every item, up to 2030 item-grid pairs, 0 faults.
+- **Tester's feedback, fixed 2026-12-16**: the trade tablet took the focus after the first quick move, so the next press acted on the
+  item just placed. Focus now stays in the list; heard with a buyer and with a seller, down to an empty list.
+- All of this is in v0.2.0. Its zip has the same layout as 0.1.0, so the installer exe is the same one. The 0.2.0 release build was
+  only started in a clean copy of the game (loaded, main menu, save list); no save was loaded with it. `package.ps1` needs pwsh 7.
+- More DEV commands: postest [tries] [id], shapes, drain (batteries to 1), giveeffect <module> <effect>, givestolen <id> <heat>,
+  clearstore (empties the inventory and your counter: test saves only).
+
 ## Next steps
+0. Hear the few lines named as not heard above (test saves: `tools/saves.sh`).
 1. Full blindfold pass: a new run played only from the speech log, to an ending. Then a sighted pass of the same run.
    Neither has been done; everything so far was tested screen by screen.
 2. Seen only in part: a finished 3D print (Gunsmith), the aug guide's new picture text, gene colours on an animal whose

@@ -42,47 +42,33 @@ namespace ProbablyAccessible.Game
             var list = new List<GameObject>();
             var t = TutorialUIManager.Instance;
             if (t == null) return list;
-            foreach (Transform child in t.transform)
-                if (child.gameObject.activeInHierarchy && UiWalk.Visible(child.gameObject)) list.Add(child.gameObject);
+            void Add(GameObject go)
+            {
+                if (go != null && !list.Contains(go) && go.activeInHierarchy && UiWalk.Visible(go)) list.Add(go);
+            }
+            foreach (Transform child in t.transform) Add(child.gameObject);
+            // These three are moved out of the tutorial's object, onto the tablet they talk about (AttachHintToTablet).
+            Add(t.tutorialBargain);
+            Add(t.tutorialBargain2);
+            Add(t.tutorialNightlyService);
             return list;
         }
 
+        /// <summary>What a hint says. The game's hints teach the mouse or name a thing to find on the screen: the mod says the
+        /// keys instead (Lang tut_*). A hint without such words is read as it is.</summary>
         public static string Text(GameObject hint)
         {
             var parts = new List<string>();
             foreach (var tmp in hint.GetComponentsInChildren<TMPro.TMP_Text>())
             {
                 if (!UiWalk.TextVisible(tmp)) continue;
-                string s = UiWalk.Read(tmp);
+                var button = tmp.GetComponentInParent<UnityEngine.UI.Button>();
+                if (button != null && button.gameObject != hint && button.transform.IsChildOf(hint.transform)) continue; // an entry of its own
+                string s = MouseWording.Tutorial(TextClean.Clean(tmp.text)) ?? UiWalk.Read(tmp);
                 if (!string.IsNullOrEmpty(s) && !parts.Contains(s)) parts.Add(s);
             }
-            if (parts.Count == 0) return "";
-            // The hints teach mouse controls; say how to do the same with the mod's keys.
-            string field = FieldOf(hint);
-            if (field != null && Loc.Has("tut_" + field)) parts.Add(Loc.T("tut_" + field));
             return string.Join(". ", parts.ToArray());
         }
-
-        private static Dictionary<int, string> _fields;
-
-        /// <summary>The TutorialUIManager field that holds this hint (tutorialQuickTransfer...), for the mod's key note.</summary>
-        private static string FieldOf(GameObject hint)
-        {
-            var t = TutorialUIManager.Instance;
-            if (t == null) return null;
-            if (_fields == null)
-            {
-                _fields = new Dictionary<int, string>();
-                foreach (var f in typeof(TutorialUIManager).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
-                {
-                    if (f.FieldType != typeof(GameObject)) continue;
-                    if (f.GetValue(t) is GameObject go && go != null) _fields[go.GetInstanceID()] = f.Name;
-                }
-            }
-            return _fields.TryGetValue(hint.GetInstanceID(), out var n) ? n : null;
-        }
-
-        public static void Reset() => _fields = null;
 
         /// <summary>Speak hints that just appeared; forget hints that went away so they are spoken again if reshown.</summary>
         public static void Tick()
@@ -110,11 +96,11 @@ namespace ProbablyAccessible.Game
             foreach (var h in active)
             {
                 var hint = h;
-                bool hasControl = false;
+                string kp = "hint:" + hint.GetInstanceID();
+                var whole = hint.GetComponent<UnityEngine.UI.Button>();
+                sec.Add(new NavItem { Key = kp, Label = () => Text(hint), IsText = true, Activate = whole != null ? () => UiWalk.Click(whole) : (System.Action)null });
                 foreach (var b in hint.GetComponentsInChildren<UnityEngine.UI.Button>())
-                    if (b != null && b.isActiveAndEnabled) { hasControl = true; break; }
-                if (hasControl) UiWalk.Collect(hint, sec, true, null, "hint" + hint.GetInstanceID() + "/");
-                else sec.Add(new NavItem { Key = "hint:" + hint.GetInstanceID(), Label = () => Text(hint), IsText = true });
+                    if (b != null && b.isActiveAndEnabled && b.gameObject != hint) sec.Add(UiWalk.ButtonItem(b, kp + "/"));
             }
             sections.Add(sec);
         }

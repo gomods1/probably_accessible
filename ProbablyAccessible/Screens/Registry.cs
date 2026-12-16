@@ -9,6 +9,8 @@ namespace ProbablyAccessible.Screens
         public static void RegisterAll()
         {
             Navigator.Register(new ItemMenu());
+            Navigator.Register(new PositionScreen());
+            Navigator.AutoFocus.Add("positions"); // each step of that menu is a new section
             Navigator.Register(new OverlayMenu());
             Navigator.Register(new ConfirmScreen());
             Navigator.Register(new MenuDialogScreen());

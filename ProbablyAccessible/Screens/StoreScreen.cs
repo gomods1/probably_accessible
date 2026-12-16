@@ -37,6 +37,7 @@ namespace ProbablyAccessible.Screens
             Navigator.AutoFocus.Add("panel");
             Navigator.AutoFocus.Add("win");
             Navigator.AutoFocus.Add("holding");
+            Navigator.StayPut = Tablet.StayPut;
         }
 
         public override bool IsActive()
@@ -131,7 +132,7 @@ namespace ProbablyAccessible.Screens
                 try { if (title != null && open.Target is GameObject tg && Tablet.IsNego(tg)) title += "\n" + (sec.Intro?.Invoke() ?? ""); } catch { }
                 if (title != null)
                 {
-                    if (_titles.TryGetValue(open.Key, out var was) && was != title)
+                    if (_titles.TryGetValue(open.Key, out var was) && was != title && !(Tablet.JustMoved && open.Target is GameObject tab && Tablet.IsNego(tab)))
                     {
                         string k = open.Key;
                         Later.Run(0.05f, () => Navigator.FocusSection(k));
@@ -173,7 +174,7 @@ namespace ProbablyAccessible.Screens
                 if (place.Window == null) continue; // a move target only (the dossier): its contents show when it is opened
                 var pl = place;
                 var sec = new NavSection("place:" + pl.Name, () => pl.Name + FlagCount(pl.Node as GameInventory)) { EmptyText = Loc.T("place_empty") };
-                if (Holding.Active && !Holding.Use) sec.Add(ItemNav.PutHere(pl.Node, sec.Key + "/", pl.Name));
+                if (Holding.Active && !Holding.Use) { sec.Add(ItemNav.PutHere(pl.Node, sec.Key + "/", pl.Name)); sec.Add(PutAtNav.Make(pl.Node, sec.Key + "/")); }
                 if (pl.Holder != null && !(Holding.Active && Holding.Item == pl.Holder)) sec.Add(ItemNav.Make(pl.Holder, sec.Key + "/holder/"));
                 if (pl.Node is GameInventory inv) PixelWalk.CollectInventory(inv, sec, sec.Key + "/");
                 if (!Holding.Active && pl.Node is GameGridInventory grid) sec.Add(SortNav.Make(grid, sec.Key + "/", pl.Name));
@@ -380,13 +381,13 @@ namespace ProbablyAccessible.Screens
                 bool ends = c.Length > 0 && ".!?。！？".IndexOf(c[c.Length - 1]) >= 0;
                 return c + (ends || c.Length == 0 ? " " : ". ") + g;
             };
-            if (Holding.Active && !Holding.Use) client.Add(ItemNav.PutHere(e.frontInvinvElement, "cf/", Loc.T("place_front_counter")));
+            if (Holding.Active && !Holding.Use) { client.Add(ItemNav.PutHere(e.frontInvinvElement, "cf/", Loc.T("place_front_counter"))); client.Add(PutAtNav.Make(e.frontInvinvElement, "cf/")); }
             PixelWalk.CollectInventory(e.frontInvinvElement, client, "cf/");
             client.EmptyText = ps.currentClientInstance != null ? Loc.T("counter_front_empty") : Loc.T("hud_no_client");
             sections.Add(client);
 
             var mine = new NavSection("counter_back", () => Loc.T("sec_your_side") + FlagCount(e.backInvinvElement)) { EmptyText = Loc.T("counter_back_empty") };
-            if (Holding.Active && !Holding.Use) mine.Add(ItemNav.PutHere(e.backInvinvElement, "cb/", Loc.T("place_back_counter")));
+            if (Holding.Active && !Holding.Use) { mine.Add(ItemNav.PutHere(e.backInvinvElement, "cb/", Loc.T("place_back_counter"))); mine.Add(PutAtNav.Make(e.backInvinvElement, "cb/")); }
             PixelWalk.CollectInventory(e.backInvinvElement, mine, "cb/");
             sections.Add(mine);
         }
@@ -397,6 +398,7 @@ namespace ProbablyAccessible.Screens
         {
             if (Holding.Active && Keys.Down(KeyCode.Escape)) { Holding.Cancel(); return true; }
             if (PhonePanel.HandleKeys()) return true;
+            if (ItemKeys.HandleKeys()) return true;
             return StatusReport.HandleKeys();
         }
 

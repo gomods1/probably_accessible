@@ -16,9 +16,10 @@ namespace ProbablyAccessible
         {
             Buffers.Init(Game.StatusReport.Lines, Help.HelpSystem.Lines);
             Screens.Registry.RegisterAll();
-            InputGate.EscapeOwned = () => Nav.Holding.Active || Nav.ItemMenu.Item != null || Nav.OverlayMenu.IsOpen || Screens.ExtraHelpScreen.IsOpen;
+            InputGate.EscapeOwned = () => Nav.Holding.Active || Nav.ItemMenu.Item != null || Nav.OverlayMenu.IsOpen || Nav.PositionScreen.IsOpen || Screens.ExtraHelpScreen.IsOpen;
             Nav.Navigator.HoldAnnouncements = () => Game.StatusReport.InStore && Patches.StorePatches.ClientChanging();
             Game.Hints.Install();
+            Nav.ItemKeys.Install();
             Game.Tablet.Install();
             Game.Faces.Install();
             Game.CalendarPanel.Install();

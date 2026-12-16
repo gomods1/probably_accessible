@@ -20,6 +20,9 @@ namespace ProbablyAccessible.Nav
         public Func<int, bool> Adjust;
         /// <summary>Adjust says its own result (a page turned and what it shows): the navigator stays quiet.</summary>
         public bool AdjustSpeaks;
+        /// <summary>What Enter does is said by the action itself or by the event it starts (a customer comes in): the navigator
+        /// does not read the label again when it changes.</summary>
+        public bool ActivateSpeaks;
         /// <summary>Ctrl+Enter / Shift+Enter / Ctrl+Shift+Enter on items (quick moves). Argument: 0 ctrl, 1 shift, 2 ctrl+shift (the game's alt).</summary>
         public Func<int, bool> Modified;
         /// <summary>A reading that moves by itself (a temperature): while focused, each new value is spoken.</summary>

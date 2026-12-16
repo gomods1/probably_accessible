@@ -191,6 +191,12 @@ namespace ProbablyAccessible.Game
                 var cw = CustomUIManager.Instance != null ? NegociationUIManager.Instance.window : null;
                 if (cw != null) { Nav.Navigator.FocusSection("panel:" + cw.id); return; }
             }
+            // These three say nothing on screen when they do nothing, and their tooltip changes while the press is being
+            // carried out ("You can't call the next customer" as one walks in): say the tooltip only for a press that does nothing.
+            if (o.Click is StoreBell || o.Click is StoreDismissButton || o.Click is StoreShutterButton)
+            {
+                if (!WillAct(o.Click)) { string why = WhyNot(o); o.I.OnClick(); SpeechOut.Focus(why); return; }
+            }
             // The game asks for a short hold on the Report button and the shotgun, so a slip of the finger does not
             // call security: the mod asks for a second Enter instead (the game's instant-call option turns both off).
             var hold = o.Click as IHoldClickable ?? o.I.GetComponent<IHoldClickable>();
@@ -216,6 +222,35 @@ namespace ProbablyAccessible.Game
                 return;
             }
             o.I.OnClick();
+        }
+
+        /// <summary>Whether a press does anything now: the conditions of StoreBell.RingBell, StoreDismissButton.OnClick and
+        /// StoreShutterButton.OnClick.</summary>
+        private static bool WillAct(Component c)
+        {
+            var ps = PlayerStore.Instance;
+            bool mayDismiss = ps.IsClientPresent() && (ps.IsClientDimissable() || ps.devMode);
+            switch (c)
+            {
+                case StoreBell _: return ps.lockNextBellFlag <= 0 && ps.storeState == PlayerStore.StoreState.OPEN && (ps.IsClientPresent() ? mayDismiss : ps.CanNextClient());
+                case StoreDismissButton _: return ps.lockNextBellFlag <= 0 && mayDismiss;
+                case StoreShutterButton _:
+                    if (ps.lockShutterButtonFlag > 0 || ps.isClientBeingArrested || ps.isHandlingShootout) return false;
+                    return ps.storeState == PlayerStore.StoreState.MORNING ? ps.CanStartDay() : ps.storeState == PlayerStore.StoreState.OPEN && (ps.CanEndDay() || ps.devMode);
+            }
+            return true;
+        }
+
+        /// <summary>Why a press does nothing: the object's tooltip, except where the tooltip goes on offering what cannot happen.</summary>
+        private static string WhyNot(Obj o)
+        {
+            var ps = PlayerStore.Instance;
+            if (!ps.IsClientPresent() && ps.lockNextBellFlag <= 0 && ps.storeState == PlayerStore.StoreState.OPEN)
+            {
+                if (o.Click is StoreBell) return StatusReport.StoreState(); // the queue is empty
+                if (o.Click is StoreDismissButton) return Loc.T("hud_no_client");
+            }
+            return Tooltip(o);
         }
 
         private static string _armed;
@@ -244,6 +279,8 @@ namespace ProbablyAccessible.Game
             int Count(GameInventory inv) => inv?.childItems?.Count ?? 0;
             int front = Count(e.frontInvinvElement), back = Count(e.backInvinvElement), inv = Count(e.invElement);
             o.I.OnClick();
+            // The hint about moving several things at once goes away only after a mouse selection: this button is the mod's way.
+            TutorialUIManager.Instance?.OnMultiSelect();
             Later.Run(0.3f, () =>
             {
                 int f2 = Count(e.frontInvinvElement), b2 = Count(e.backInvinvElement), i2 = Count(e.invElement);
@@ -261,6 +298,8 @@ namespace ProbablyAccessible.Game
                 Label = () => Label(o),
                 Details = () => o.Key != null && Loc.Has(o.Key + "_help") ? new List<string> { Loc.T(o.Key + "_help") } : null,
                 Activate = () => Activate(o),
+                ActivateSpeaks = o.Click is StoreBell || o.Click is StoreDismissButton || o.Click is StoreShutterButton || o.Click is StoreSecButton
+                                 || o.Click is StoreTransferButton || o.Click is StoreLamp,
                 Target = o.I,
             };
         }

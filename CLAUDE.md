@@ -40,7 +40,7 @@ Read `STATUS.md` first in every session.
   Later, ModDev (DEV only).
 - `Speech/`: Prism P/Invoke + SpeechOut (Focus / Event / Story; never interrupts unless the player's setting says so).
 - `Nav/`: NavItem/NavSection/NavScreen, Navigator (one key grammar for every screen), UiWalk (uGUI walker),
-  PixelWalk (the game's pixel windows), ItemNav (items, item menu, holding = drag and drop), OverlayMenu.
+  PixelWalk (the game's pixel windows), ItemNav (items, item menu, holding = drag and drop), PositionScreen (an item's exact position), OverlayMenu.
 - `Game/`: readers over game state: Items, StoreObjects (world interactables), Panels (every open panel/window,
   with Titlers/Readers extension points), Tablet (negotiation, bargain, end of day), Hints, StatusReport (HUD keys,
   cash/state events), Faces (portrait descriptions), CalendarPanel, ReputationPanel, RecorderPanel, PhonePanel,
@@ -53,8 +53,10 @@ Tab/Shift+Tab sections, Up/Down items, Left/Right adjust, Home/End, Enter activa
 Escape (game's pause menu; cancels holding). Ctrl+Enter / Shift+Enter / Ctrl+Shift+Enter quick-move to inventory /
 display case / negotiation counter (Alt+Enter is Unity's fullscreen toggle: never use Alt). Ctrl+arrows review
 buffers. M money, T day and store state, C customer. Digits dial while the phone has focus.
-Game keys left alone: B bell, Space advance dialogue, O hint overlay, S sort, Delete trash, E/Q/F/R rotate/flip,
-P pin mode, K options, 1-9 toolbox.
+Game keys left alone: B bell (held: dismiss), Space advance dialogue, O hint overlay, K options. Game keys taken over for the
+focused item, because the game applies them under the mouse (`Nav/ItemKeys.cs`, read from the game's bindings): S sort,
+Delete trash, P pin, 1-9 toolbox. E/Q/F/R rotate/flip work only in a mouse drag; moves by keyboard turn items to fit, and
+"Choose its exact position" lists every turn.
 
 ## Pitfalls learned here
 - Alt+Enter toggles Unity fullscreen and breaks the window: no Alt chords.
@@ -111,5 +113,27 @@ P pin mode, K options, 1-9 toolbox.
 - Some boxes are not CustomUI windows (ModWarningUI, ModEnablePromptUI, ModRefusalUI, BetaNotice): a new one goes into
   `MenuDialogScreen`. To see a first start, remove SaveFile.es3 with test saves in. A game mod for testing needs a
   manifest.xml and a DLL with a class implementing IMod; its state lives in SaveFile.es3.
+- Mouse wording (user's rule, 2026-12-15): speech gives the KEYS, the screen keeps the game's text; replace, never append.
+  `Core/MouseWording.cs` lists the game's keys, Lang has the words: `tut_<tuto_ key>` for tutorial hints, `kbd_<key>`, and
+  `kbd_<key>_<line>` for one line of a long text. Read window texts with `UiWalk.Read` or `MouseWording.Lines`, never
+  `TextClean.Lines` alone.
+- The bargain and night service hints are re-parented onto their tablet: `Hints.Active` adds them by field.
+- Item pictures: `Game/ItemLooks.cs`, Lang `pic_<sheet>_<picture>` and `pic_over_<overlay>`; neutral like the portraits.
+- `NavItem.ActivateSpeaks`: the outcome is said elsewhere, so the navigator does not read the changed label after Enter
+  (the bell said "You can't call the next customer" while one walked in).
+- The item menu is ONE list (a second section behind Tab went unnoticed by the user). It is rebuilt twice a second: keep
+  its state in static fields, not in locals of Build.
+- Exact positions: `Game/Spots.cs` finds them (the game's own slot check decides), `Nav/PositionScreen.cs` is the menu: place,
+  what to touch, positions. Position matters to the PowerBloc, reactor, eel tank, Repackager (sides in contact), modules (top and
+  left edge, neighbours), ruined machines, the ammo press (grid order) and toolbox slots. After touching either file run DEV
+  `postest 3` on a test save (every item, every grid of the store and of the open windows, against the game; 0 faults).
+- The trade tablet does not take focus when the player's own move opens it (`Tablet.NoteMove`, `Navigator.StayPut`): a
+  tester kept sending goods back, because the same key pressed again acted on the item just placed. Every player move calls NoteMove.
+- A mod menu that opens another keeps the screen below (`overToOver` in Navigator.SwitchScreen); a menu that changes step
+  inside one screen gives each step a new section key with a prefix listed in `Navigator.AutoFocus`.
+- A save started in another language asks for confirmation when loaded (Confirm, Cancel): `loadlatest.sh` is for English only and
+  stops if the store did not open. Keys sent blindly into the save list deleted copies of test saves once. The language can
+  only be changed in the main menu: changing it in the store (as a DEV command did) breaks the game's texts.
+- A morning item missing from the store may be a burglary: read the Nightly Report before looking for a bug.
 - A screen that handles Escape in HandleKeys returns true: the navigator then claims the key, so the game does not also
   act on it that frame.

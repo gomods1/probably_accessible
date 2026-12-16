@@ -52,6 +52,22 @@ namespace ProbablyAccessible.Game
 
         // ---------------------------------------------------------------- negotiation
 
+        private static float _movedAt = -10f;
+
+        /// <summary>The player just moved an item by key. The tablet opens or changes with the first one: focus stays in
+        /// the list they are working in, or the same key pressed again would send that item back.</summary>
+        public static void NoteMove() => _movedAt = Time.unscaledTime;
+
+        public static bool JustMoved => Time.unscaledTime - _movedAt < 1.5f;
+
+        /// <summary>Navigator.StayPut: the trade tablet opening because of the player's own move. Says so instead.</summary>
+        public static bool StayPut(NavSection sec)
+        {
+            if (!JustMoved || sec.Key != "panel:" + NegociationUIManager.WINDOW_ID) return false;
+            SpeechOut.Focus(Loc.T("nego_open"));
+            return true;
+        }
+
         private static bool ReadNego(GameObject go, NavSection sec)
         {
             if (!IsNego(go)) return false;

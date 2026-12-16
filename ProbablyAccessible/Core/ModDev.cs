@@ -57,10 +57,43 @@ namespace ProbablyAccessible.Core
                     if (st == null) { Log.Warn("givestack: no item " + gp[0]); break; }
                     st.unitCount = gp.Length > 1 ? int.Parse(gp[1]) : 10;
                     GeneralHelper.SetItemOwned(st, true);
-                    GraphUtils.TryAcceptAll(EmporiumEntry.Instance.backInvinvElement, st);
+                    EmporiumEntry.Instance.backInvinvElement.TryFindOneValidInventorySlot(st)?.AcceptUnchecked(); // unchecked: the counter itself would split it
                     Log.Info("givestack: " + st.unitCount + " x " + gp[0]);
                     break;
                 }
+                // postest [tries] [id filter]: every position of every item against the game's own checks (PositionTest.cs).
+                case "postest": PositionTest.Start(arg); break;
+                // drain: every battery of the inventory and the counter to 1 (to see what charges them overnight).
+                case "drain":
+                    foreach (var grid in new GameInventory[] { EmporiumEntry.Instance.invElement, EmporiumEntry.Instance.backInvinvElement })
+                        foreach (var bat in grid.childItems) if (bat.IsTag("power_source_item")) { bat.ModifyTag("power_source_item_energy", st => st.Enable().SetInt(1)); bat.Validate(); }
+                    Log.Info("drain: done"); break;
+                // giveeffect <module id> <effect id>: a module with that effect (MODULE_EFFECT_TOP_MOUNT, ..._RECEIVER, NODE_EFFECT_SUPPORT).
+                case "giveeffect":
+                {
+                    var ge = arg.Split(' ');
+                    var mod = DirectoryMaster.Item(ge[0]);
+                    GeneralHelper.SetItemOwned(mod, true);
+                    ModuleEffectHelper.AddEffectToModule(mod, ge[1]);
+                    EmporiumEntry.Instance.TryAddToPlayerInv(mod);
+                    Log.Info("giveeffect: " + arg); break;
+                }
+                // clearstore: destroys everything in the inventory and on your side of the counter (room to test in; test saves only).
+                case "clearstore":
+                    foreach (var grid in new GameInventory[] { EmporiumEntry.Instance.invElement, EmporiumEntry.Instance.backInvinvElement })
+                        foreach (var gone in grid.childItems) { grid.Expel(gone); gone.Destroy(); }
+                    Log.Info("clearstore: done"); break;
+                // givestolen <id> <heat>: a stolen item of yours.
+                case "givestolen":
+                {
+                    var gs = arg.Split(' ');
+                    var hot = DirectoryMaster.Item(gs[0]);
+                    GeneralHelper.SetItemOwned(hot, true);
+                    StolenHelper.InitStolenItem(hot, int.Parse(gs[1]));
+                    EmporiumEntry.Instance.TryAddToPlayerInv(hot);
+                    Log.Info("givestolen: " + arg); break;
+                }
+                case "shapes": PositionTest.Shapes(); break; // items whose shape has gaps, and in how many shapes each can lie
                 case "flag": Flag(arg); break;
                 case "fill": Fill(arg); break;
                 case "cash": PlayerStore.Instance.playerCash += int.Parse(arg); break;
@@ -99,6 +132,8 @@ namespace ProbablyAccessible.Core
                 }
                 // waiting <mob|sec|hitman|cartel|lou>: the morning visitor already at the counter (most end the run).
                 case "waiting": PlayerStore.Instance.SetupWaitingClient(arg.Length > 0 ? arg : "lou"); break;
+                // hint <bargain|bargain2|nightly> [off]: the tutorial hints that sit on a tablet (open the tablet to hear them).
+                case "hint": Log.Info("hint: " + TutorialUIManager.Instance.ShowTabletHintForDebug(arg.Split(' ')[0], !arg.EndsWith(" off"))); break;
                 // lottery <matches>: a drawn ticket with that many winning numbers (the game's own debug init).
                 case "lottery":
                 {

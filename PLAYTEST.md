@@ -22,9 +22,11 @@ Status values: verified (exercised in the running game with the speech log match
 | Store state events (open/closed) | verified | session 2 |
 | Customer arrival with portrait description, leaving | partial | 212 portraits described; session 4: `look_lou_sec` was wrong (Lou called "a young man"), fixed; the others not re-checked against the art (STATUS next step 2) |
 | Dialogue lines and choices (counter) | verified | |
-| Tutorial hints and control-hints overlay | verified | |
+| Tutorial hints and control-hints overlay | verified | keys instead of mouse text, heard 2026-12-15: English up to the first sale, plus both bargain hints and the night services hint (shown with DEV `hint`); the opening hints in es, de, fr, pl, ru, ja, zh. Not heard: the hints for the display case, closing the store and sleeping |
 | Paper notes (read), wanted list | verified | wanted list: names, rewards, each poster described from the poster art (sepia, head and collar), not the counter text |
-| Item menu, quick moves, holding/drop, sort | verified | drop into a pocket outside not confirmed in speech (re-test) |
+| Item menu, quick moves, holding/drop, sort | verified | one-list menu, S, Delete, P, 1-9 and part of a stack (13 of 20) heard 2026-12-15. Drop into a pocket outside heard 2026-12-16 ("Metal Screws moved to Pocket 2") |
+| Exact positions (item menu, and while holding) | verified | 2026-12-16: see STATUS.md. Not heard: the heat of an item with three sides on the Repackager (a burglar took it), what the eel tank and the reactor do overnight to their neighbours, room for fish to grow |
+| Several quick moves in a row while trading | verified | 2026-12-16: Ctrl+Enter, Ctrl+Shift+Enter, the item menu and Transfer, with a buyer and a seller |
 | Negotiation tablet: Selling (wholesale), Buying | verified | rows show "you paid"; offer line with tip |
 | Bargain panel | verified | session 3, day 12: every button with its odds ("Demand Discount -10%, 80 percent chance accepted"), details with accept/refuse, the rule ("Always fails on non-criminal customers") and the reputation multiplier; a failed demand: rep toast, customer leaves |
 | Barter / information dealer / gun order modes | verified | barter (offers n/m with Left/Right; repeated rows merged: "Wire, 4 of them") and information dealer (offer, Purchase Info, tip, Intel Slip) verified session 3; session 4: gun orders (DEV `next CreateLLGunBuyer`), both kinds: the customer's own gun ("Accuracy > 19 (12, not met)", bonus rows with credits, reward, Accept unavailable) and paid in goods (no gun yet: rows without values, "Paid in goods: 115% of the reward", stock pages); the melee follow-up turns the tablet into Buying; Lou's gift (a free reward choice): the mode change is announced, page turns say the offer, "Received: Backpack (Small), now in Inventory." |
@@ -71,7 +73,9 @@ Status values: verified (exercised in the running game with the speech log match
 | Chem finisher recipes | verified | recipe rows with volume and wet rule; Enter selects ("selected"), machine shows the target |
 | Liquid colour in clear bottles | verified | water "looks teal"; water with organic waste "looks brown", as drawn |
 | Augmented Identification Guide picture | verified | described after the title, labels in the game's words |
-| Window texts with mouse wording | verified | coordinator: "No presets yet. Use Create new preset to start." |
+| Item pictures ("Looks: ...") | verified | 704 pictures, 8 languages; a sample heard in the game, Peat in all 8. The rest were checked against the pictures, not heard one by one. A picture without words logs "No words for item picture" |
+| Scratch ticket | verified | both sides, covered and scratched panels, result line (2026-12-15); a winning ticket was not scratched in this pass |
+| Window texts with mouse wording | verified | trading note in all 8 languages and both hoppers in English heard 2026-12-15; display case and inspection notes not heard. Before: coordinator: "No presets yet. Use Create new preset to start." |
 | Calendar bar colours and spans | verified | day 12: two red bars (starts); day 14: "Rent Due, grey bar (this day only)", as drawn (m099) |
 | Newspaper | verified | DEV give: articles, price effects in details |
 | Multi-page guides | verified | Ribwich guide: page n of m, Left/Right turn, example picture described |
@@ -260,3 +264,10 @@ the warning box over the Mods page was never mentioned; the Mods page was loose 
 Load Game did not say there were no saves. Two faults for every text field: the Enter that ends typing started it again,
 and Unity kept an unseen control selected afterwards, so arrows and Enter also worked the game's own buttons (the
 language changed to German that way). Escape while typing now leaves the field and not the page.
+
+### Session 5, continued (2026-12-16, build 0.1.0 DEV, then 0.2.0)
+Day 23 save. Exact positions and the tester's feedback on quick moves: results in STATUS.md and in the coverage table.
+Automatic check of the positions menu against the game (`postest`): 621 items, 0 faults, also inside the open recycler,
+ruined machine, ammo press and eel tank. Heard in all 8 languages.
+Two false alarms worth knowing: an item gone in the morning was a burglary ("Bad: You've been robbed!" in the Nightly
+Report), and a game gone silent was a DEV command changing the language inside the store, which players cannot do.

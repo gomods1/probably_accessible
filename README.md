@@ -53,9 +53,13 @@ In the store:
 | Ctrl+Enter, Shift+Enter, Ctrl+Shift+Enter | The game's quick moves: to the inventory, the display case, the negotiation counter |
 | Digits | Dial, while the telephone has focus |
 
-The game's own keys keep working: B bell, Space advance dialogue, O hint overlay, S sort, Delete trash, E/Q/F/R
-rotate and flip, P pin mode, K options, 1 to 9 toolbox. Do not press Alt+Enter: it switches the game's fullscreen
-mode.
+The game's own keys keep working: B bell (hold it to send the customer away), Space advance dialogue, O hint overlay,
+K options. The item keys act on the focused item instead of the one under the mouse: S sort, Delete trash, P pin,
+1 to 9 the tool in that toolbox slot. Items turn by themselves when that makes them fit. Do not press Alt+Enter: it
+switches the game's fullscreen mode.
+
+Some items work on what they touch (a PowerBloc charges the batteries next to it). "Choose its exact position", in an
+item's actions, lists every position where it fits, turned every way, with everything it would touch there.
 
 ## What it reads
 - Menus, new game, load game (every save and its earlier days), options with key rebinding.
@@ -67,6 +71,8 @@ mode.
 - Customers: who comes and leaves, what they look like and how they move, what they say, the choices you have. Every
   customer is described with the same kind of details (face, eyes, mouth, clothes, anything at the side of the head,
   movement). The mod does not tell you when something is unusual: spotting it is your part, as in the game.
+- What each item's picture shows ("Looks:", in its details).
+- Where each item lies in its storage, what it touches, and its shape when it is not a plain rectangle.
 - Negotiation: each item's price, what you paid, the total against the budget or your funds.
 - End of day services, the morning report, the calendar, reputation, the clientele board, the recorder, the phone.
 - Going out at night: the transit map, places, scavenging and what you found, pockets and backpack.
@@ -109,8 +115,8 @@ None of them names or counts what is inside a box you have not opened.
 - The Report button and the shotgun ask for a second Enter within three seconds, like the game's short hold.
 
 ## State of this version
-This is the first release. The screens were tested one by one in the running game, a few late-game ones only in part,
-and nobody has yet played a whole run from start to end with the screen reader alone. If something is silent, wrong or hard to reach, please open an
+The screens were tested one by one in the running game, a few late-game ones only in part, and nobody has yet played a
+whole run from start to end with the screen reader alone. If something is silent, wrong or hard to reach, please open an
 [issue](https://github.com/gomods1/probably_accessible/issues) and say which screen you were on.
 
 ## Building

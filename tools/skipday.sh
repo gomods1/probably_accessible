@@ -11,7 +11,7 @@ while [ $round -lt 6 ]; do
   i=0
   while [ $i -lt 5 ]; do
     python tools/keys.py b wait:3500 space wait:1200 space wait:1200 > /dev/null
-    if sh tools/say.sh 6 | grep -q "Hint: Close the Store\|Nobody else is waiting"; then break; fi
+    if sh tools/say.sh 6 | grep -qi "Hint: Close the store\|Nobody else is waiting"; then break; fi
     i=$((i+1))
   done
   sh tools/tabto.sh "Store, " > /dev/null

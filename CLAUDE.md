@@ -96,6 +96,8 @@ Delete trash, P pin, 1-9 toolbox. E/Q/F/R rotate/flip work only in a mouse drag;
   "this one is unusual", and no line that only odd customers get. Aug portraits share their twin's sentence
   (`Game/FaceTable.cs` Twin); eyes, mouth and side of the head come from its table. Check with tools/facecheck.py.
 - Outside, never close a panel `MapUIManager.IsAfterhourPanel` claims: it holds the only Return button.
+- The wanted sheet shows the counter portraits cropped to head and collar in greys: change `look_wantedN`, `poster_wantedN` and the
+  `poster_` row in FaceTable together. A detail visible in both must be in both, in the same words.
 - Text bars have ten steps: `Items.TooltipLines` takes the percentage from the numbers printed on the line.
 - TextClean keeps a leading minus sign, turns "*wink*" into "(wink)" and "..." into one ellipsis character.
 - `NavItem.Live` marks a reading that changes by itself (temperature): the navigator speaks new values while focused.

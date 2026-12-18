@@ -13,7 +13,7 @@ namespace ProbablyAccessible
     {
         public const string Guid = "nitropc.probablyaccessible";
         public const string Name = "Probably Accessible";
-        public const string Version = "0.2.0";
+        public const string Version = "0.2.1";
 
         internal static Plugin Instance;
         internal static Harmony Harmony;

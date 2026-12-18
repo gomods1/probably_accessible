@@ -129,6 +129,7 @@ namespace ProbablyAccessible.Game
         {
             var elems = go.GetComponentsInChildren<WantedElement>();
             if (elems.Length == 0) return false;
+            sec.Add(new NavItem { Key = sec.Key + "/note", Label = () => Loc.T("wanted_note"), IsText = true });
             foreach (var e in elems)
             {
                 var el = e;
@@ -141,10 +142,10 @@ namespace ProbablyAccessible.Game
                         string reward = UiWalk.Read(el.transform.Find("Reward")?.GetComponent<TMPro.TMP_Text>());
                         string l = name + ", " + Loc.T("wanted_reward", reward);
                         if (el.cross != null && el.cross.activeSelf) l += ", " + Loc.T("wanted_caught");
-                        // The poster is the same drawing cropped to head and collar, in sepia: its own words, without
-                        // colours or the clothes below the collar, so matching a face is as hard as it is by eye.
+                        // The poster is the same drawing cropped to head and collar, in greys: everything it shows, in the
+                        // same words as at the counter, except colours and the clothes below the collar.
                         string pk = "poster_" + (el.identifier ?? "").ToLowerInvariant();
-                        string look = Loc.Has(pk) ? Loc.T(pk) : Look(el.identifier);
+                        string look = Loc.Has(pk) ? (Loc.T(pk) + " " + Features(pk)).TrimEnd() : Look(el.identifier);
                         if (look != null) l += ". " + look;
                         return l;
                     },

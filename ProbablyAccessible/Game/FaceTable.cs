@@ -7,6 +7,7 @@ namespace ProbablyAccessible.Game
     /// that having an eye description, or a longer line, never gives anyone away: only what the words say does.
     /// Format: "eye words|mouth word|beside the head"; "-" when the sentence (look_...) already says it.
     /// Words are the Lang keys eye_..., mouth_... and side_...
+    /// The poster_ rows are the wanted list's pictures: grey, so no eye colours, but the same mouth words as at the counter.
     /// The augmented portraits are edited copies of ordinary ones: they use their twin's sentence (Twin) and differ
     /// here only, exactly where the drawing differs.
     /// </summary>
@@ -91,12 +92,12 @@ femalerev6 green,one|straight
 femalerev7 violet|straight
 femalescav1 dark,half|straight
 femalescav2 dark|straight
-femalescav3 dark|smile
+femalescav3 dark|straight
 femalescav4 -|down
 femalescav5 dark|straight
 femalescav6 dark|straight
 femalescav7 dark|down
-femalescav8 dark|straight
+femalescav8 dark,one|straight
 femalescav9 dark|straight
 femalescav10 dark|straight
 femalescav11 dark|straight
@@ -107,7 +108,7 @@ femalesci1 dark,bags|straight
 femalesci2 dark|straight
 femalesec1 dark|down
 femalesec2 dark|down
-femalesec3 blue|smile
+femalesec3 blue|straight
 femalesec4 dark|straight
 femalesec5 dark|straight
 femaleseccorpo1 dark|straight
@@ -118,7 +119,7 @@ femaleupper1 dark,bags|smile
 femaleupper2 dark|straight
 femaleupper3 teal|straight
 femaleupper4 dark|straight
-femaleupper5 dark|straight
+femaleupper5 dark|smile
 femaleupper6 dark|straight
 femaleupper7 dark|straight
 femaleupper8 dark|straight
@@ -132,7 +133,7 @@ grandpa_cheng dark,bags|-
 greytide dark|covered
 inventor hidden|straight
 joe green,one|-
-landlord dark|straight
+landlord dark|down
 lou_sec blue|smile
 malebm1 green|covered
 malebm2 dark|covered
@@ -162,7 +163,7 @@ malelower6 dark|down
 malelower7 dark|straight
 malelower8 dark|straight
 malelower9 dark|smile
-malelower10 -|straight
+malelower10 -|down
 malelower11 dark,one|straight
 malemed1 dark|covered
 malemed2 dark|covered
@@ -244,6 +245,15 @@ wanted6 dark|straight
 wanted7 grey,half|straight
 wanted8 dark|straight
 wanted9 green|straight
+poster_wanted1 one|straight
+poster_wanted2 -|down
+poster_wanted3 -|down
+poster_wanted4 -|straight
+poster_wanted5 -|smile
+poster_wanted6 -|straight
+poster_wanted7 half|straight
+poster_wanted8 -|straight
+poster_wanted9 -|straight
 ";
 
         private static Dictionary<string, string> _rows;

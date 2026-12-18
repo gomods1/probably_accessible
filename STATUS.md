@@ -1,8 +1,8 @@
 # Status
 
 ## Current state (2026-12-16, session 5)
-- Game build 1.0.1.5 (101-REV5); BepInEx 5.4.23.5; mod 0.2.0 (DEV build in the game folder); Prism 0.18.4 with NVDA. 28 hooks, 0 failed.
-- Published as v0.1.0 (2026-12-15) and v0.2.0 (2026-12-16): https://github.com/gomods1/probably_accessible (the zip and
+- Game build 1.0.1.5 (101-REV5); BepInEx 5.4.23.5; mod 0.2.1 (the game folder holds a DEV build); Prism 0.18.4 with NVDA. 28 hooks, 0 failed.
+- Published as v0.1.0 (2026-12-15), v0.2.0 (2026-12-16) and v0.2.1 (2026-12-18): https://github.com/gomods1/probably_accessible (the zip and
   `ProbablyStolenAccessibilityInstaller.exe`, built from `../installer`, entry 18). How to release: `installer/README.md`.
   The release build was checked in a clean copy of the game (installer, start, 28 hooks, main menu, credits); a save
   was not loaded with it.
@@ -52,6 +52,13 @@
   only started in a clean copy of the game (loaded, main menu, save list); no save was loaded with it. `package.ps1` needs pwsh 7.
 - More DEV commands: postest [tries] [id], shapes, drain (batteries to 1), giveeffect <module> <effect>, givestolen <id> <heat>,
   clearstore (empties the inventory and your counter: test saves only).
+
+- **Tester's feedback, 2026-12-18, in v0.2.1** (wanted sheet said less than the counter, so a wanted visitor went unnoticed):
+  the nine poster texts now give all the sheet draws (mouth, skin, hair parting, scar, earpiece, collar) in the counter's words, with a
+  note that the pictures are grey. All 221 portraits compared with the art again: 5 mouths and one hidden eye corrected in `FaceTable.cs`
+  (an officer had "slight smile" while drawn with a straight mouth), scars or marks added to 7 ordinary portraits, 8 wanted ones reworded.
+  Someone already waiting at opening also gets the bubble colour. Heard in English: the whole sheet, wanted 2, 4 and 5 arriving. Not
+  heard: the other languages, the waiting line.
 
 ## Next steps
 0. Hear the few lines named as not heard above (test saves: `tools/saves.sh`).

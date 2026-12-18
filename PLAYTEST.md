@@ -23,7 +23,7 @@ Status values: verified (exercised in the running game with the speech log match
 | Customer arrival with portrait description, leaving | partial | 212 portraits described; session 4: `look_lou_sec` was wrong (Lou called "a young man"), fixed; the others not re-checked against the art (STATUS next step 2) |
 | Dialogue lines and choices (counter) | verified | |
 | Tutorial hints and control-hints overlay | verified | keys instead of mouse text, heard 2026-12-15: English up to the first sale, plus both bargain hints and the night services hint (shown with DEV `hint`); the opening hints in es, de, fr, pl, ru, ja, zh. Not heard: the hints for the display case, closing the store and sleeping |
-| Paper notes (read), wanted list | verified | wanted list: names, rewards, each poster described from the poster art (sepia, head and collar), not the counter text |
+| Paper notes (read), wanted list | verified | wanted list: names, rewards, each poster described from the poster art (greys, head and collar) in the same words as the counter text, plus the mouth; heard again 2026-12-18 |
 | Item menu, quick moves, holding/drop, sort | verified | one-list menu, S, Delete, P, 1-9 and part of a stack (13 of 20) heard 2026-12-15. Drop into a pocket outside heard 2026-12-16 ("Metal Screws moved to Pocket 2") |
 | Exact positions (item menu, and while holding) | verified | 2026-12-16: see STATUS.md. Not heard: the heat of an item with three sides on the Repackager (a burglar took it), what the eel tank and the reactor do overnight to their neighbours, room for fish to grow |
 | Several quick moves in a row while trading | verified | 2026-12-16: Ctrl+Enter, Ctrl+Shift+Enter, the item menu and Transfer, with a buyer and a seller |

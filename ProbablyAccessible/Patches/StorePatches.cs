@@ -87,8 +87,9 @@ namespace ProbablyAccessible.Patches
                 if (!Settings.AnnounceClients) return;
                 if (PlayerStore.Instance?.currentClientInstance == null) return;
                 string look = Settings.DescribeClients ? Faces.ClientLook() : null;
+                string bubble = Faces.BubbleColour();
                 string side = Game.StatusReport.Security();
-                SpeechOut.Event(Loc.T("client_waiting", ClientName()) + (look != null ? " " + look : "") + (string.IsNullOrEmpty(side) ? "" : " " + side));
+                SpeechOut.Event(Loc.T("client_waiting", ClientName()) + (bubble != null ? " " + Loc.T("bubble_line", bubble) : "") + (look != null ? " " + look : "") + (string.IsNullOrEmpty(side) ? "" : " " + side));
             }
             catch (Exception ex) { RateLimited.Warn("waiting", "Waiting client read failed: " + ex.Message); }
         }

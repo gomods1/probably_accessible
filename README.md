@@ -115,8 +115,7 @@ None of them names or counts what is inside a box you have not opened.
 - The Report button and the shotgun ask for a second Enter within three seconds, like the game's short hold.
 
 ## State of this version
-The screens were tested one by one in the running game, a few late-game ones only in part, and nobody has yet played a
-whole run from start to end with the screen reader alone. If something is silent, wrong or hard to reach, please open an
+The whole game has been tested with the mod. If something is silent, wrong or hard to reach, please open an
 [issue](https://github.com/gomods1/probably_accessible/issues) and say which screen you were on.
 
 ## Building

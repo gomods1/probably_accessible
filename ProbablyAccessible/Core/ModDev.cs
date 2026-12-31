@@ -102,6 +102,8 @@ namespace ProbablyAccessible.Core
                 case "commissary": CommissaryUIManager.Instance.OpenUI(); break;
                 case "shotgun": PlayerStore.Instance.isShootingUnlocked = true; Shotgun.LoadShotgun(); break;
                 case "next": NextClient(arg); break;
+                // deco [theme]: own a set of store decorations (xmas).
+                case "deco": Log.Info("deco: " + StoreDecorationHelper.UnlockTheme(arg.Length > 0 ? arg : "xmas")); break;
                 // toybox <item id>: a box like Lou's, still unopened, with that item in it, on the customer's counter.
                 case "toybox":
                 {

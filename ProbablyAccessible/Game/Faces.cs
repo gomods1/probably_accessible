@@ -75,22 +75,25 @@ namespace ProbablyAccessible.Game
             return Loc.T(key) + (face.Length > 0 ? " " + face : "");
         }
 
-        /// <summary>Eyes, mouth, and anything beside the head, in the same form for every portrait (FaceTable).</summary>
+        /// <summary>Eyes, mouth and the side of the head, in the same form for every portrait (FaceTable). The side line is
+        /// said for everybody, "nothing" included: said only when something is there, the line itself would give it away.</summary>
         private static string Features(string id)
         {
             var parts = FaceTable.Row(id)?.Split('|');
             if (parts == null) return "";
             var l = new System.Collections.Generic.List<string>();
-            if (parts[0] != "-")
-            {
-                var eyes = new System.Collections.Generic.List<string>();
-                foreach (var w in parts[0].Split(',')) eyes.Add(Loc.T("eye_" + w));
-                string sep = Loc.T("face_sep");
-                l.Add(Loc.T("face_eyes", string.Join(sep == "," ? ", " : sep, eyes)));
-            }
-            if (parts.Length > 1 && parts[1] != "-") l.Add(Loc.T("face_mouth", Loc.T("mouth_" + parts[1])));
-            if (parts.Length > 2) l.Add(Loc.T("face_side", Loc.T("side_" + parts[2])));
+            if (parts[0] != "-") l.Add(Loc.T("face_eyes", Words("eye_", parts[0])));
+            if (parts.Length > 1 && parts[1] != "-") l.Add(Loc.T("face_mouth", Words("mouth_", parts[1])));
+            if (parts.Length > 2 && parts[2] != "-") l.Add(Loc.T("face_side", Words("side_", parts[2])));
             return string.Join(" ", l);
+        }
+
+        private static string Words(string prefix, string list)
+        {
+            var words = new System.Collections.Generic.List<string>();
+            foreach (var w in list.Split(',')) words.Add(Loc.T(prefix + w));
+            string sep = Loc.T("face_sep");
+            return string.Join(sep == "," ? ", " : sep, words);
         }
 
         /// <summary>How the customer at the counter moves (StoreClientMono's idle animation), said for every customer:

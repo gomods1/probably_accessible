@@ -21,6 +21,7 @@ All hooks install by name through `PatchAll.Hook` and log success or failure ("H
 | `StoreUIManager.OnGenericArrived(string)` / `OnGenericLeft(string)` | postfix | "Security officers come in / leave" (id "SEC") | session 2 (installs) |
 | `PlayerStore.TryAddDirectSellingItemToTable(GameItem,bool,bool,bool,int)` | postfix | owned papers left on your counter (slips, rewards) | session 2 (installs) |
 | `PlayerStore.AddDirectSellingItemToTableMiddle(GameItem,bool)` | postfix | same (repo slip) | session 2 (installs) |
+| `GraphUtils.EmporiumTryAdd(GraphNodeStorage,GameItem)` | postfix | Santa's gifts left on the customer's counter (1.0.2) | session 6 |
 | `StoreClientMono.PlayIdleForCurrentClient()` | postfix | unusual idle animation (still / twitching), once per customer | session 2 (installs) |
 | `StoreUIManager.Shoot()` / `EnterShootingMode()` | postfix | "You fire" / "You raise the shotgun at X" | session 2 (installs) |
 | `ItemFeature.DiscoverFeature()` | prefix+postfix | "Noted in your notebook: item: truth" | session 2 (installs) |

@@ -49,7 +49,7 @@ namespace ProbablyAccessible.Game
                     {
                         if (idx == WildNetworkUI.currentTab) { SpeechOut.Focus(Loc.T("state_selected")); return; }
                         UiWalk.Click(WildNetworkUI.tabViews[idx].button);
-                        Later.Run(0.15f, () => SpeechOut.Focus(Loc.T("wild_tab_count", Ids().Count)));
+                        Later.Run(0.15f, () => { int n = Ids().Count; SpeechOut.Focus(Loc.T(n == 1 ? "wild_tab_count_one" : "wild_tab_count", n)); });
                     },
                 });
             }

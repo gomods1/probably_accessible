@@ -495,6 +495,7 @@ namespace ProbablyAccessible.Nav
         private static string ActivateLabel(GameItem it)
         {
             if (MachineHelper.HasCancelAction(it)) return Mech("handler_btn_cancel", "Cancel");
+            if (XmasHelper.IsGift(it)) return Mech("handler_btn_open"); // its tooltip says to open it
             if (AppraisalRankHelper.IsCertificate(it)) return Mech("handler_btn_activate");
             if (it.IsTag("DOCUMENT")) return Mech("handler_btn_read");
             if (it.IsTag("NARCOTIC") || it.IsTag("SUBSTANCE") || it.IsTag("ALCOHOL") || it.IsTag("MEDICAL") || it.IsTag("LIQUID_LUCK_TAG")) return Mech("handler_btn_consume");

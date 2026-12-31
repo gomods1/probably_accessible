@@ -103,7 +103,8 @@ namespace ProbablyAccessible.Screens
                 // A slider with a value display: say what the game shows (3 days, 50%).
                 var valueText = control.transform.parent != null ? control.transform.parent.Find("label_value_" + control.name.Substring(control.name.IndexOf('_') + 1)) : null;
                 if (control.GetComponent<Slider>() != null && valueText != null && valueText.gameObject.activeInHierarchy)
-                    return name + ", " + Loc.T("role_slider") + ", " + UiWalk.Read(valueText.GetComponent<TMP_Text>());
+                    return name + ", " + Loc.T("role_slider") + ", " + UiWalk.Read(valueText.GetComponent<TMP_Text>())
+                           + (control.GetComponent<Slider>().interactable ? "" : ", " + Loc.T("state_unavailable"));
                 // The control's own reading starts with the text nearest to it: replace that with the row's label.
                 string v = baseLabel();
                 string near = UiWalk.LabelNear(control);

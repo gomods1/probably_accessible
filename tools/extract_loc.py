@@ -9,7 +9,7 @@ import sys
 
 import UnityPy
 
-GAME = r"S:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\StreamingAssets\aa\StandaloneWindows64"
+GAME = os.path.join(os.environ.get("PS_GAME", r"S:\steam\steamapps\common\Probably Stolen"), r"Probably Stolen_Data\StreamingAssets\aa\StandaloneWindows64")
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "game", "loc")
 
 

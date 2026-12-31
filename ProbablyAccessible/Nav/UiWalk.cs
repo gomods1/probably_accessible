@@ -426,11 +426,11 @@ namespace ProbablyAccessible.Nav
             return new NavItem
             {
                 Key = kp + "sl:" + s.GetInstanceID(),
-                Label = () => LabelNear(s.gameObject) + ", " + Loc.T("role_slider") + ", " + SliderValue(s),
+                Label = () => LabelNear(s.gameObject) + ", " + Loc.T("role_slider") + ", " + SliderValue(s) + (s.interactable ? "" : ", " + Loc.T("state_unavailable")),
                 Details = () => Tip(s.gameObject),
                 Adjust = dir =>
                 {
-                    if (!s.interactable) return false;
+                    if (!s.interactable) return true; // greyed out: the label is said again, with "unavailable"
                     float step = s.wholeNumbers ? 1f : (s.maxValue - s.minValue) / 20f;
                     s.value = Mathf.Clamp(s.value + dir * step, s.minValue, s.maxValue);
                     return true;
@@ -464,7 +464,8 @@ namespace ProbablyAccessible.Nav
                     string cap = d.options.Count > d.value && d.value >= 0 ? TextClean.Clean(d.options[d.value].text) : "";
                     string l = LabelNear(d.gameObject);
                     if (l == cap || string.IsNullOrEmpty(l)) l = "";
-                    return (l.Length > 0 ? l + ", " : "") + Loc.T("role_dropdown") + ", " + cap + ", " + Loc.T("nav_of", d.value + 1, d.options.Count);
+                    return (l.Length > 0 ? l + ", " : "") + Loc.T("role_dropdown") + ", " + cap + ", " + Loc.T("nav_of", d.value + 1, d.options.Count)
+                           + (d.interactable ? "" : ", " + Loc.T("state_unavailable"));
                 },
                 Details = () =>
                 {
@@ -474,7 +475,8 @@ namespace ProbablyAccessible.Nav
                 },
                 Adjust = dir =>
                 {
-                    if (!d.interactable || d.options.Count == 0) return false;
+                    if (!d.interactable) return true;
+                    if (d.options.Count == 0) return false;
                     int v = Mathf.Clamp(d.value + dir, 0, d.options.Count - 1);
                     if (v != d.value) d.value = v; // fires onValueChanged like a mouse pick
                     return true;

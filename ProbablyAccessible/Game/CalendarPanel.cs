@@ -48,10 +48,62 @@ namespace ProbablyAccessible.Game
             if (Tab(sec, kp, m.calendarButton, m.calendarSection, "tab_cal")) Calendar(m, sec, kp);
             if (Tab(sec, kp, m.nightlyReportButton, m.nightlyReportSection, "tab_night")) Nightly(m, sec, kp);
             if (Tab(sec, kp, m.statusButton, m.statusSection, "tab_status")) Status(m, sec, kp);
+            // Since 1.0.2: the store's decorations, once a set of them was bought.
+            var deco = m.decorationTab;
+            if (deco?.tabButton != null && deco.tabButton.gameObject.activeSelf
+                && Tab(sec, kp, deco.tabButton, deco.section, "tab_deco")) Decorations(deco, sec, kp);
 
             var close = m.UIPanel.transform.Find("CloseButton")?.GetComponent<Button>();
             if (close != null) sec.Add(UiWalk.ButtonItem(close, kp, () => Loc.T("ui_close")));
             return true;
+        }
+
+        /// <summary>The decorations by place: one choice per place, then the extras of the one shown. The page marks both by
+        /// colour alone. What a choice looks like is in its details (Lang deco_ + the picture's name).</summary>
+        private static void Decorations(CalendarDecorationTab tab, NavSection sec, string kp)
+        {
+            foreach (var slot in StoreDecorationHelper.Slots)
+            {
+                var owned = StoreDecorationHelper.GetUnlocked(slot.id);
+                if (owned.Count == 0) continue;
+                string id = slot.id;
+                string place = TextClean.Clean(StoreDecorationHelper.GetSlotLabel(slot));
+                Pill(tab, sec, kp, id, "None", place + ", " + TextClean.Clean(LocHelper.GetLocalizedUIOrDefault("ui_decoration_none", "None")),
+                    () => StoreDecorationHelper.GetActive(id) == null ? Loc.T("state_selected") : null, null);
+                foreach (var d in owned)
+                {
+                    var deco = d;
+                    Pill(tab, sec, kp, id, "Choice_" + deco.Id, place + ", " + TextClean.Clean(StoreDecorationHelper.GetLabel(deco)),
+                        () => StoreDecorationHelper.GetActive(id) == deco ? Loc.T("state_selected") : null, StoreDecorationHelper.GetSprite(deco));
+                }
+                var shown = StoreDecorationHelper.GetActive(id);
+                if (shown == null) continue;
+                foreach (var l in StoreDecorationHelper.GetLayers(shown))
+                {
+                    var layer = l;
+                    Pill(tab, sec, kp, id, "Layer_" + layer.id, place + ", " + TextClean.Clean(StoreDecorationHelper.GetLayerLabel(layer)),
+                        () => Loc.T(StoreDecorationHelper.IsLayerOn(shown, layer.id) ? "state_on" : "state_off"), StoreDecorationHelper.GetSprite(layer));
+                }
+            }
+        }
+
+        private static void Pill(CalendarDecorationTab tab, NavSection sec, string kp, string slot, string pill, string label, System.Func<string> state, Sprite picture)
+        {
+            string look = picture != null ? "deco_" + picture.name.ToLowerInvariant() : null;
+            sec.Add(new NavItem
+            {
+                Key = kp + "deco:" + slot + "/" + pill,
+                Label = () => { string s = state(); return s != null ? label + ", " + s : label; },
+                Details = () => look != null && Loc.Has(look) ? new List<string> { Loc.T(look) } : null,
+                Activate = () =>
+                {
+                    // The page rebuilds its buttons after every choice: look the button up at the time of the press.
+                    foreach (var c in tab.cells)
+                        if (c != null && c.name == "Slot_" + slot)
+                            foreach (var b in c.GetComponentsInChildren<Button>(false))
+                                if (b.name == pill) { UiWalk.Click(b); return; }
+                },
+            });
         }
 
         private static bool Tab(NavSection sec, string kp, Button b, GameObject page, string key)

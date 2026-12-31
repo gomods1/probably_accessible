@@ -1,6 +1,6 @@
 # Probably Accessible
 
-A screen reader mod for Probably Stolen (Steam, build 1.0.1.5). It reads the whole game through your screen reader
+A screen reader mod for Probably Stolen (Steam, build 1.0.2.2, "102-Rev2"). It reads the whole game through your screen reader
 (NVDA, JAWS and others, through Prism; Windows speech when no screen reader runs) and gives every screen a keyboard
 navigation. It only reads and moves focus: it does not change how the game plays.
 
@@ -54,7 +54,7 @@ In the store:
 | Digits | Dial, while the telephone has focus |
 
 The game's own keys keep working: B bell (hold it to send the customer away), Space advance dialogue, O hint overlay,
-K options. The item keys act on the focused item instead of the one under the mouse: S sort, Delete trash, P pin,
+K options, F5 save (while nobody is at the counter or in line). The item keys act on the focused item instead of the one under the mouse: S sort, Delete trash, P pin,
 1 to 9 the tool in that toolbox slot. Items turn by themselves when that makes them fit. Do not press Alt+Enter: it
 switches the game's fullscreen mode.
 
@@ -64,6 +64,9 @@ item's actions, lists every position where it fits, turned every way, with every
 ## What it reads
 - Menus, new game, load game (every save and its earlier days), options with key rebinding.
 - The Mods page: each game mod with its author, versions and warnings, what can be done with it, and its settings.
+  To activate a mod that asks for permissions, and to turn developer mode on, the game accepts only a real mouse click,
+  so that no mod can answer for you. Enter puts the mouse pointer on that button; then press the left mouse button, or
+  your screen reader's left click key.
 - The credits, and a description of the picture behind the main menu.
 - The store: every object, the counters, the display case, the inventory, the fixtures, open panels and windows.
 - Items: name, price and estimated worth on focus; details hold the game's whole tooltip (stolen heat, contraband,
@@ -74,6 +77,7 @@ item's actions, lists every position where it fits, turned every way, with every
 - What each item's picture shows ("Looks:", in its details).
 - Where each item lies in its storage, what it touches, and its shape when it is not a plain rectangle.
 - Negotiation: each item's price, what you paid, the total against the budget or your funds.
+- The store's looks: the poster on the wall, and the decorations (chosen on the calendar's Decoration tab), each described.
 - End of day services, the morning report, the calendar, reputation, the clientele board, the recorder, the phone.
 - Going out at night: the transit map, places, scavenging and what you found, pockets and backpack.
 - Counterfeit checks: under the magnifying glass each part of the item (lettering spelled letter by letter, logo,
@@ -110,8 +114,6 @@ they are all off unless you turn them on:
 None of them names or counts what is inside a box you have not opened.
 
 ## Tips
-- Things you leave on the customer's side of the counter are not saved by the game. The mod reminds you when the
-  store closes.
 - The Report button and the shotgun ask for a second Enter within three seconds, like the game's short hold.
 
 ## State of this version
@@ -122,4 +124,6 @@ The whole game has been tested with the mod. If something is silent, wrong or ha
 You need the game, the .NET SDK, `vendor\prism\prism.dll` (from the Windows x64 release of
 [Prism](https://github.com/ethindp/prism) 0.18.4, `dynamic\release\bin`) and BepInEx in the game folder. Set `PS_GAME`
 if the game is not in the default folder of the csproj. `dotnet build ProbablyAccessible -c Release` builds and copies
-the mod into the game; `package.ps1` makes the release zip (see `installer/README.md`).
+the mod into the game; `package.ps1` makes the release zip (see `installer/README.md`). The zip carries BepInEx with
+[HarmonyX](https://github.com/BepInEx/HarmonyX) 2.10.2 in place of its own 2.9, because the game (since 1.0.2) calls a
+function that 2.9 lacks when a game mod is activated.

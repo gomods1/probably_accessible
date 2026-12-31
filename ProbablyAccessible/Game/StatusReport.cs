@@ -114,24 +114,13 @@ namespace ProbablyAccessible.Game
             if (!PlayerStore.HasInstance) { Reset(); return; }
             Screens.ShootingScreen.Tick();
             ReportLightTick();
+            SavingTick();
+            DonationTick();
             // The store opening or closing (the shutter's sound and picture).
             int st = (int)PlayerStore.Instance.storeState;
             if (_lastState >= 0 && st != _lastState && Settings.ReadNotifications)
             {
                 SpeechOut.Event(StoreState());
-                // The game's save leaves the customer's counter out (PlayerStore.SaveGame): your own things still there
-                // are gone after the next load. A sighted player sees them lying there; say it when the store closes.
-                if (PlayerStore.Instance.storeState != PlayerStore.StoreState.OPEN && PlayerStore.Instance.storeState != PlayerStore.StoreState.MORNING)
-                {
-                    var left = new List<string>();
-                    try
-                    {
-                        foreach (var it in EmporiumEntry.Instance.frontInvinvElement.childItems)
-                            if (it != null && Items.Owned(it)) left.Add(Items.Name(it));
-                    }
-                    catch { }
-                    if (left.Count > 0) SpeechOut.Event(Loc.T("left_front_warning", string.Join(", ", left.ToArray())));
-                }
             }
             _lastState = st;
             int favor = PlayerStore.Instance.wildFavor;
@@ -177,6 +166,33 @@ namespace ProbablyAccessible.Game
             if (m.isShootingMode) parts.Add(Loc.T("st_shotgun_raised"));
             else if (ps.isShootingUnlocked) parts.Add(Loc.T("st_shotgun_wall"));
             return parts.Count == 0 ? null : string.Join(". ", parts) + ".";
+        }
+
+        private static bool _saving;
+
+        /// <summary>The "Saving" label the game shows for a moment: after sleeping, and since 1.0.2 for the autosave during the
+        /// day and a save by hand (pause menu or F5).</summary>
+        private static void SavingTick()
+        {
+            var label = StoreUIManager.Instance != null ? StoreUIManager.Instance.savingTMP : null;
+            bool on = label != null && label.gameObject.activeInHierarchy;
+            if (on && !_saving && Settings.ReadNotifications) SpeechOut.Event(Nav.UiWalk.Read(label));
+            _saving = on;
+        }
+
+        private static StoreClient _donor;
+        private static int _donated;
+
+        /// <summary>What a customer who collects donations (Santa, since 1.0.2) has so far. No money moves, so without this
+        /// the Donate button would do its work in silence.</summary>
+        private static void DonationTick()
+        {
+            var c = PlayerStore.Instance.currentClientInstance?.GetClientBlueprint();
+            if (c?.donatedValueFunc == null) { _donor = null; return; }
+            int sum = c.donatedValueFunc();
+            if (c == _donor && sum != _donated && Settings.ReadNotifications)
+                SpeechOut.Event(TextClean.Clean(LocHelper.GetLocalizedUIOrDefault("ui_nego_donated", "Donated")) + ": " + Loc.T("credits_amount", sum));
+            _donor = c; _donated = sum;
         }
 
         private static StoreSecButton _secButton;

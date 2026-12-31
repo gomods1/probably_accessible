@@ -18,7 +18,7 @@ namespace ProbablyAccessible.Core
             "mech_gutterflow_pellet_controls", "mech_industrial_fish_feed_controls", "mech_rm_panel_pry",
         };
 
-        private static readonly string[] ItemKeys = { "item_intake_hopper_desc", "item_outlet_hopper_desc" };
+        private static readonly string[] ItemKeys = { "item_intake_hopper_desc", "item_outlet_hopper_desc", "item_poster_desc" };
 
         // Window texts (table UI) with mouse wording; those with {0} are matched as patterns.
         private static readonly string[] UiKeys =

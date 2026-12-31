@@ -290,13 +290,26 @@ namespace ProbablyAccessible.Game
             });
         }
 
+        private static List<string> Details(Obj o)
+        {
+            var l = new List<string>();
+            // The poster on the wall can be changed since 1.0.2: say which picture hangs there.
+            if (o.Click is StorePoster)
+            {
+                string pic = "wallposter_" + StorePosterHelper.CurrentId.ToLowerInvariant();
+                if (Loc.Has(pic)) l.Add(Loc.T(pic));
+            }
+            if (o.Key != null && Loc.Has(o.Key + "_help")) l.Add(Loc.T(o.Key + "_help"));
+            return l.Count > 0 ? l : null;
+        }
+
         public static NavItem Item(Obj o)
         {
             return new NavItem
             {
                 Key = "obj:" + o.I.GetInstanceID(),
                 Label = () => Label(o),
-                Details = () => o.Key != null && Loc.Has(o.Key + "_help") ? new List<string> { Loc.T(o.Key + "_help") } : null,
+                Details = () => Details(o),
                 Activate = () => Activate(o),
                 ActivateSpeaks = o.Click is StoreBell || o.Click is StoreDismissButton || o.Click is StoreShutterButton || o.Click is StoreSecButton
                                  || o.Click is StoreTransferButton || o.Click is StoreLamp,

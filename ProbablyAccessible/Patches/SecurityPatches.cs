@@ -19,6 +19,8 @@ namespace ProbablyAccessible.Patches
             PatchAll.Hook(typeof(PlayerStore), "TryAddDirectSellingItemToTable", typeof(SecurityPatches), postfix: nameof(Placed),
                 args: new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) });
             PatchAll.Hook(typeof(PlayerStore), "AddDirectSellingItemToTableMiddle", typeof(SecurityPatches), postfix: nameof(PlacedMiddle));
+            PatchAll.Hook(typeof(GraphUtils), "EmporiumTryAdd", typeof(SecurityPatches), postfix: nameof(GiftLeft),
+                args: new[] { typeof(GraphNodeStorage), typeof(GameItem) });
             PatchAll.Hook(typeof(StoreClientMono), "PlayIdleForCurrentClient", typeof(SecurityPatches), postfix: nameof(Idle));
             PatchAll.Hook(typeof(ContrabandHelper), "StartInspection", typeof(SecurityPatches), prefix: nameof(InspectPre), postfix: nameof(InspectPost));
             PatchAll.Hook(typeof(StoreUIManager), "Shoot", typeof(SecurityPatches), postfix: nameof(Fired));
@@ -201,6 +203,13 @@ namespace ProbablyAccessible.Patches
         private static void PlacedMiddle(GameItem gameItem, bool isOwend)
         {
             try { if (isOwend && gameItem != null && gameItem.parentInventory != null) Queue(gameItem); }
+            catch { }
+        }
+
+        /// <summary>Santa puts his gifts on the counter himself (XmasHelper.GiveGift), not through PlayerStore.</summary>
+        private static void GiftLeft(GraphNodeStorage currentNode, GameItem item)
+        {
+            try { if (XmasHelper.IsGift(item) && item.parentInventory == EmporiumEntry.Instance.frontInvinvElement && ReferenceEquals(currentNode, item.parentInventory)) Queue(item); }
             catch { }
         }
 

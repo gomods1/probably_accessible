@@ -23,6 +23,15 @@ if (-not (Test-Path $bepinex)) { throw "Put BepInEx_win_x64_5.4.23.5.zip into ve
 if ((Get-FileHash $bepinex -Algorithm SHA256).Hash -ne "82f9878551030f54657792c0740d9d51a09500eeae1fba21106b0c441e6732c4") { throw "BepInEx zip: wrong SHA-256" }
 Expand-Archive -Path $bepinex -DestinationPath $stage
 Remove-Item (Join-Path $stage "changelog.txt") -Force # BepInEx's own
+# Since game 1.0.2 the game calls Harmony.GetOriginalMethodFromStackframe when a game mod is activated. BepInEx's own HarmonyX 2.9 takes
+# the place of the game's Harmony and lacks it: nobody could activate a mod that asks for capabilities. HarmonyX 2.10.2 has it and
+# fits BepInEx's other libraries (every reference checked).
+$harmony = Join-Path $root "vendor\HarmonyX.2.10.2.nupkg"
+if (-not (Test-Path $harmony)) { throw "Put HarmonyX.2.10.2.nupkg into vendor\ (https://www.nuget.org/packages/HarmonyX/2.10.2)" }
+if ((Get-FileHash $harmony -Algorithm SHA256).Hash -ne "a0982001346412f8088475c15895b0c651bf7d04cdb14f4be4ea7112c2164eb7") { throw "HarmonyX package: wrong SHA-256" }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$pkg = [IO.Compression.ZipFile]::OpenRead($harmony)
+try { [IO.Compression.ZipFileExtensions]::ExtractToFile($pkg.GetEntry("lib/net35/0Harmony.dll"), (Join-Path $stage "BepInEx\core\0Harmony.dll"), $true) } finally { $pkg.Dispose() }
 
 # 2. The plugin and prism.dll, deployed by the build into the stage.
 $plugin = Join-Path $stage "BepInEx\plugins\ProbablyAccessible"
@@ -34,8 +43,11 @@ if ([Text.Encoding]::ASCII.GetString($bytes).Contains("ModDev")) { throw "The pl
 
 # 3. Prism's licences and notice travel with its binary.
 $prism = if ($env:PRISM_PATH) { $env:PRISM_PATH } else { "C:\Users\Nitropc\code\libs\prism\prism-windows-x64" }
+if (-not (Test-Path $prism)) { $prism = "P:\code\libs\prism\prism-windows-x64" }
 Copy-Item (Join-Path $prism "NOTICE") (Join-Path $plugin "prism-NOTICE.txt")
 Copy-Item (Join-Path $prism "LICENSES") (Join-Path $plugin "prism-LICENSES") -Recurse
+
+Copy-Item (Join-Path $root "vendor\HarmonyX-LICENSE.txt") $plugin
 
 # 4. The README, next to the plugin.
 Copy-Item (Join-Path $root "README.md") $plugin

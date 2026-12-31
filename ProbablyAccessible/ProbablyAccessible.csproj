@@ -6,7 +6,7 @@
     <LangVersion>10.0</LangVersion>
     <AssemblyName>ProbablyAccessible</AssemblyName>
     <RootNamespace>ProbablyAccessible</RootNamespace>
-    <Version>0.2.1</Version>
+    <Version>0.3.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType>none</DebugType>
@@ -16,7 +16,8 @@
     <NoWarn>$(NoWarn);CS0649;CS0169;CS0436;MSB3277;CS0618;CS0414</NoWarn>
 
     <GamePath Condition="'$(PS_GAME)' != ''">$(PS_GAME)</GamePath>
-    <GamePath Condition="'$(GamePath)' == ''">S:\steam\steamapps\common\Probably Stolen</GamePath>
+    <GamePath Condition="'$(GamePath)' == '' and Exists('S:\steam\steamapps\common\Probably Stolen')">S:\steam\steamapps\common\Probably Stolen</GamePath>
+    <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen</GamePath>
     <ManagedPath>$(GamePath)\Probably Stolen_Data\Managed</ManagedPath>
     <BepPath>$(GamePath)\BepInEx\core</BepPath>
     <RootDir>$(MSBuildThisFileDirectory)..\</RootDir>

@@ -160,6 +160,10 @@ namespace ProbablyAccessible.Screens
             l.Add(TextClean.Clean(ModUIManager.InfoLineOrDefault("ui_mods_capabilities", "Capabilities: {0}", m.Capabilities.Count == 0
                 ? LocHelper.GetLocalizedUIOrDefault("ui_mods_capabilities_none", "none")
                 : string.Join(", ", ModCapability.Order(m.Capabilities).Select(ModCapability.DisplayName)))));
+            var needed = ModUIManager.PrerequisiteCapabilities(m);
+            if (needed.Count > 0)
+                l.Add(TextClean.Clean(ModUIManager.InfoLineOrDefault("ui_mods_capabilities_required", "Capabilities of its dependencies: {0}",
+                    string.Join(", ", needed.Select(ModCapability.DisplayName)))));
             string trust = TextClean.Clean(ModUIManager.TrustLine(mod) ?? "");
             if (trust.Length > 0 && !l.Any(x => x.Contains(trust))) l.Add(trust);
             foreach (var p in m.Prerequisites)
@@ -205,6 +209,8 @@ namespace ProbablyAccessible.Screens
             l.Add(OverlayMenu.Entry(id, label ?? (() => UiWalk.ButtonLabel(e.button.gameObject)), () =>
             {
                 if (M.selectedModID != modId) M.SelectMod(modId);
+                // Turning developer mode on takes the player's own click; turning it off does not.
+                if (id == "devmode" && ModTrust.Get(modId)?.developerMode == false) { RealClick.Ask(e.button.transform as RectTransform); return; }
                 UiWalk.Click(e.button);
             }, () => e.button != null && e.button.interactable));
         }
@@ -318,7 +324,12 @@ namespace ProbablyAccessible.Screens
             UiWalk.Collect(_root, tmp, true, go => title != null && go == title.gameObject);
             // The box is built anew when the Workshop answers: keys by place, so focus stays where it was.
             int t = 0, c = 0;
-            foreach (var i in tmp.Items) i.Key = i.IsText ? "text:" + t++ : "ctl:" + c++;
+            var approve = ModEnablePromptUI.IsOpen ? ModEnablePromptUI.activateButton : null;
+            foreach (var i in tmp.Items)
+            {
+                i.Key = i.IsText ? "text:" + t++ : "ctl:" + c++;
+                if (approve != null && i.Target as GameObject == approve.gameObject) i.Activate = () => RealClick.Ask(approve);
+            }
             return tmp.Items;
         }
 

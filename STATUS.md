@@ -1,8 +1,8 @@
 # Status
 
-## Current state (2026-12-16, session 5)
-- Game build 1.0.1.5 (101-REV5); BepInEx 5.4.23.5; mod 0.2.1 (the game folder holds a DEV build); Prism 0.18.4 with NVDA. 28 hooks, 0 failed.
-- Published as v0.1.0 (2026-12-15), v0.2.0 (2026-12-16) and v0.2.1 (2026-12-18): https://github.com/gomods1/probably_accessible (the zip and
+## Current state (2026-12-31, session 6)
+- Game build 1.0.2.2 (102-Rev2); BepInEx 5.4.23.5 with HarmonyX 2.10.2; mod 0.3.0; Prism 0.18.4 with NVDA. 29 hooks, 0 failed.
+- Published as v0.1.0 (2026-12-15), v0.2.0 (2026-12-16), v0.2.1 (2026-12-18) and v0.3.0 (2026-12-31): https://github.com/gomods1/probably_accessible (the zip and
   `ProbablyStolenAccessibilityInstaller.exe`, built from `../installer`, entry 18). How to release: `installer/README.md`.
   The release build was checked in a clean copy of the game (installer, start, 28 hooks, main menu, credits); a save
   was not loaded with it.
@@ -60,8 +60,24 @@
   Someone already waiting at opening also gets the bubble colour. Heard in English: the whole sheet, wanted 2, 4 and 5 arriving. Not
   heard: the other languages, the waiting line.
 
+- **Picture texts reviewed against the art, 2026-12-31** (asked for by the user; in v0.3.0): all 221 portraits, the 9
+  posters, 730 item pictures, the inspection tray, handbooks, scratch tickets, bubbles, menu and ending pictures. 243 English lines
+  changed, all 7 translations follow. Give-aways removed: the side-of-the-head line only the augmented had, "Bald man" only for wanted people,
+  "lighter / paler / darker" on the tinted cigarette boxes, "staring". Wrong facts fixed: the Davre badge is a spoon (no fork and knife), the
+  "D D" badge has nothing over it, damaged hands have three broken fingertips, 50 eye rows and 19 mouths. Skin words follow one scale.
+  Blind test on the texts alone: 9 of 9 wanted people matched, 18 of 18 augmented found. New tool `itemsheets.py`; `facecheck.py` checks more.
+- This was done on another machine: game in `C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen` (portraits identical to the ones
+  described). The tools find the game on both machines (`tools/env.sh`, or set `PS_GAME`). `tools/drive.py` runs a whole test in one go and
+  stops by itself when another window is in front; `loadlatest.sh` waits for what the mod says.
+- **Game 1.0.2.2 covered, 2026-12-31** (asked for by the user: "fix everything in this update"). Heard in the game, in English: Santa's visit with
+  donations (total said) and his gift left on the counter, gifts opened, posters hung and described, the calendar's Decoration tab with
+  every choice described, Wild's Decoration tab, saving from the pause menu and with F5, autosave options, Georgio in the spacesuit, the
+  customer's counter kept by a save, the wanted list, an augmented customer, John Smith, a food stamp on the tray, a game mod activated and developer
+  mode turned on with the player's own click. Not heard: the "leave without saving" question, an autosave happening by itself, the
+  Christmas Eve gift, a save loaded with the store open, the other languages. Armour plates have texts in the game but no items yet.
+
 ## Next steps
-0. Hear the few lines named as not heard above (test saves: `tools/saves.sh`).
+0. Hear the few lines named as not heard above (test saves: `tools/saves.sh`), the update's lines named as not heard, and the picture texts in the other languages.
 1. Full blindfold pass: a new run played only from the speech log, to an ending. Then a sighted pass of the same run.
    Neither has been done; everything so far was tested screen by screen.
 2. Seen only in part: a finished 3D print (Gunsmith), the aug guide's new picture text, gene colours on an animal whose

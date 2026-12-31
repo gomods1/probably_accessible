@@ -7,7 +7,7 @@ anywhere; the mod owns navigation).
 Read `STATUS.md` first in every session.
 
 ## Game and build
-- Game: `S:\steam\steamapps\common\Probably Stolen`, Steam AppID 4348910, build 1.0.1.5 ("VERSION 101-REV5").
+- Game: `S:\steam\steamapps\common\Probably Stolen` (another machine since 2026-12-31: `C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen`, set `PS_GAME`), Steam AppID 4348910, build 1.0.2.2 ("VERSION 102-Rev2") since 2026-12-31.
 - Launch the exe directly (`tools/launch.ps1`, uses `steam_appid.txt`), never through Steam.
 - Saves: `%LOCALAPPDATA%\..\LocalLow\Questing Goose Studio\Probably Stolen\` (`save_N.es3`, `saves_index.es3`,
   `SaveFile.es3`, history files `save_N_dayD_*.es3`). Autosave after sleeping only. Save library:
@@ -68,7 +68,11 @@ Delete trash, P pin, 1-9 toolbox. E/Q/F/R rotate/flip work only in a mouse drag;
 - Tutorial hints live under TutorialUIManager; the control-hints overlay advances the tutorial when closed.
 - `GetRefusalLabel` applies only in Buying mode (the client buys); Selling = the client sells to you.
 - Officer Lun and every security officer share one sprite (`sec`).
-- The game's save leaves out the customer's counter (PlayerStore.SaveGame): owned items left there vanish on reload.
+- Since 1.0.2 the game saves the customer's counter too (frontInvJSON), autosaves in quiet moments, and saves by hand (pause menu, F5).
+- The mod's BepInEx folder must hold HarmonyX 2.10.2 (`package.ps1` puts it there): with BepInEx's own 2.9 the game crashes inside
+  `ModLoader.ConfirmPlayerClick`. That check wants the player's own left click: never work around it (`Nav/RealClick.cs` only puts the
+  pointer on the button). After a game update run `ilspycmd -p` on the new Assembly-CSharp and compare with `game/Assembly-CSharp`,
+  and look for new pictures with `tools/itemsheets.py` and DEV `sprites`.
 - Store grids hold one unit per slot unless an inventory sets maxSlotAmountItemFunc: real stacks are rare.
 - Business cards draw the phone number into the picture; the numbers are in StorePhoneClient.InitPhoneClientDict.
 - Client portraits: read the sprite actually shown (Faces.ShownKey); morning visitors draw their own random faces.
@@ -95,6 +99,13 @@ Delete trash, P pin, 1-9 toolbox. E/Q/F/R rotate/flip work only in a mouse drag;
 - Descriptions are neutral (user's rule): the same kinds of facts for every customer and item, never a word that says
   "this one is unusual", and no line that only odd customers get. Aug portraits share their twin's sentence
   (`Game/FaceTable.cs` Twin); eyes, mouth and side of the head come from its table. Check with tools/facecheck.py.
+- The side of the head is said for EVERY portrait ("nothing" and "hidden" too): said only when something is there, the line itself gave
+  the augmented away. One word per colour of the drawing, for skin, eyes and coats alike (the scale is in the FaceTable header); same
+  word order for everybody ("Man with ... skin, a bald head": only wanted people were "Bald man"); no comparing words ("lighter",
+  "extra", "no hat"): they imply the genuine or the ordinary one. After a big change repeat the blind test: an agent that gets only
+  the spoken texts, without names or pictures, must match the nine posters and say who sounds singled out.
+- Item pictures: `tools/itemsheets.py <out> [game folder]` exports every sprite and builds labelled sheets with our words, and lists drawn
+  pictures without words. Many wordless ones are unused or blank in the game (military backpacks, armour lining): check the code first.
 - Outside, never close a panel `MapUIManager.IsAfterhourPanel` claims: it holds the only Return button.
 - The wanted sheet shows the counter portraits cropped to head and collar in greys: change `look_wantedN`, `poster_wantedN` and the
   `poster_` row in FaceTable together. A detail visible in both must be in both, in the same words.

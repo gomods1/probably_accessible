@@ -5,7 +5,7 @@
 #   saves.sh list                          what is live, what is set aside, what the library holds
 # LIVE and LIB can be overridden (to try the script on a dummy folder).
 LIVE="${LIVE:-$(cygpath "$LOCALAPPDATA")/../LocalLow/Questing Goose Studio/Probably Stolen}"
-LIB="${LIB:-/c/Users/Nitropc/code/mods/probably_inaccessible-saves}"
+LIB="${LIB:-$(cd "$(dirname "$0")/../.." && pwd)/probably_inaccessible-saves}" # beside the project
 HELD="$LIB/_player_set_aside"
 if [ "$1" != list ] && tasklist 2>/dev/null | grep -qi "probably stolen"; then echo "close the game first"; exit 1; fi
 files() { find "$1" -maxdepth 1 \( -name 'save_*.es3' -o -name 'saves_index.es3' -o -name 'SaveFile.es3' \); }
